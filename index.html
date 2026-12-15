@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مخطط راك السيرفرات المنزلي | Homelab Rack Planner — المبرمج مرتضى</title>
+<meta name="description" content="Real homelab server rack planner: power, circuit load, UPS runtime, heat BTU, airflow CFM, energy cost. By Programmer Mortada.">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111830; --card:#161f3d; --card2:#1c2749; --line:#43559c;
+  --text:#eef2ff; --muted:#9fb0d8; --accent:#38e1c6; --accent2:#6ea8ff; --warn:#ffb454; --danger:#ff6b7a; --ok:#4ade80;
+  --radius:16px; --fan-dur:2.4s;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d2a5e 0%,var(--bg) 55%);color:var(--text);min-height:100vh}
+header{padding:22px 18px 10px;max-width:1180px;margin:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{width:64px;height:64px;flex:0 0 auto;background:linear-gradient(145deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.logo svg{width:44px;height:44px}
+.fan-blades{transform-origin:50% 50%;transform-box:fill-box;animation:spin var(--fan-dur) linear infinite;animation-play-state:var(--fan-play,running)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.led{animation:blink 1.6s ease-in-out infinite}
+.led.d2{animation-delay:.5s}.led.d3{animation-delay:1s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+h1{margin:0;font-size:clamp(22px,4vw,34px);line-height:1.2}
+.sub{color:var(--muted);margin-top:4px;font-size:14px}
+.credit{color:var(--accent);font-weight:700}
+.spacer{flex:1}
+button{font:inherit;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:12px;padding:9px 16px;transition:transform .15s,background .15s,border-color .15s}
+button:hover{transform:translateY(-1px);border-color:var(--accent)}
+button:active{transform:translateY(0) scale(.98)}
+button.primary{background:linear-gradient(135deg,#0b7a68,#2563eb);border-color:transparent;font-weight:700}
+button.danger:hover{border-color:var(--danger);color:var(--danger)}
+nav{max-width:1180px;margin:8px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+nav button{display:flex;align-items:center;gap:8px;border-radius:999px;padding:9px 18px}
+nav button svg{width:18px;height:18px;transition:transform .25s}
+nav button:hover svg{transform:rotate(-8deg) scale(1.15)}
+nav button.active{background:linear-gradient(135deg,#0b7a68,#2563eb);border-color:transparent;font-weight:700}
+main{max-width:1180px;margin:auto;padding:18px}
+section.tab{display:none}
+section.tab.active{display:block;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s,border-color .2s}
+.kpi:hover{transform:translateY(-2px);border-color:#5468b8}
+.card h2{margin-top:0;font-size:18px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpi .label{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:7px}
+.kpi .label svg{width:17px;height:17px;color:var(--accent)}
+.kpi .value{font-size:30px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .unit{font-size:14px;color:var(--muted);font-weight:600}
+.kpi .hint{color:var(--muted);font-size:12px;margin-top:4px}
+.bar{height:10px;background:#0d1430;border-radius:99px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .7s cubic-bezier(.22,1,.36,1)}
+.bar.warn>i{background:linear-gradient(90deg,var(--warn),#ff8a5c)}
+.bar.danger>i{background:linear-gradient(90deg,var(--danger),#ff3b5c)}
+h2{font-size:20px;margin:22px 0 12px}
+h3{font-size:16px;margin:0 0 10px}
+form .row,.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+input,select{background:#0d1430;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;width:100%}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.check{flex-direction:row;align-items:center;gap:8px;color:var(--text);font-size:14px;padding-top:22px}
+.check input{width:auto;transform:scale(1.25)}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px}
+tr{overflow-wrap:anywhere}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid var(--line)}
+.badge.crit{color:var(--warn);border-color:var(--warn)}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;border:1px dashed var(--line);border-radius:var(--radius)}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid var(--line);margin-bottom:9px;background:rgba(255,255,255,.02)}
+.alert svg{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
+.alert.ok{border-color:#1f5c3a}.alert.ok svg{color:var(--ok)}
+.alert.warn{border-color:#7a5518}.alert.warn svg{color:var(--warn)}
+.alert.danger{border-color:#7a2430}.alert.danger svg{color:var(--danger)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.rack{background:#0a0f24;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column-reverse;gap:3px}
+.slot{height:20px;border-radius:5px;background:#131c3d;border:1px solid #1e2a55;display:flex;align-items:center;padding:0 8px;font-size:11px;color:var(--muted);overflow:hidden;white-space:nowrap;transition:background .4s}
+.slot.filled{background:linear-gradient(90deg,#14532d,#166534);color:#dcfce7;border-color:#22c55e}
+.slot.filled.crit{background:linear-gradient(90deg,#713f12,#854d0e);color:#fef3c7;border-color:var(--warn)}
+.slot.over{background:linear-gradient(90deg,#7f1d2d,#991b3a);color:#ffe4e6;border-color:var(--danger)}
+.chart-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr auto;gap:10px;align-items:center;margin-bottom:9px;font-size:13px}
+.chart-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chart-val{white-space:nowrap;font-variant-numeric:tabular-nums}
+.chart-row .bar{margin:0}
+.log{list-style:none;margin:0;padding:0;font-size:13px}
+.log li{padding:7px 2px;border-bottom:1px solid var(--line);color:var(--muted);overflow-wrap:anywhere}
+.log time{color:var(--accent2);font-variant-numeric:tabular-nums;margin-inline-end:8px}
+.bigfan{display:flex;align-items:center;gap:18px}
+.bigfan svg{width:110px;height:110px;flex:0 0 auto}
+.formula{font-family:ui-monospace,Consolas,monospace;background:#0d1430;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;direction:ltr;text-align:left;overflow-x:auto;margin-bottom:8px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+footer{max-width:1180px;margin:auto;padding:8px 18px 34px;color:var(--muted);font-size:13px}
+.note{color:var(--muted);font-size:13px;line-height:1.7}
+@media(max-width:560px){
+  .grid{grid-template-columns:repeat(2,minmax(138px,1fr));gap:10px}
+  form .row,.settings{grid-template-columns:repeat(2,minmax(128px,1fr))}
+  .chart-row{grid-template-columns:minmax(64px,104px) 1fr auto;gap:7px}
+  .kpi .value{font-size:23px}
+  .check{padding-top:0}
+  main{padding:12px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  button:hover,button:active,.kpi:hover,nav button:hover svg{transform:none!important}
+  html{scroll-behavior:auto}
+}
+@media print{
+  nav,.actions,button,.logo{display:none!important}
+  body{background:#fff;color:#111}
+  .card{background:#fff;border-color:#bbb;box-shadow:none;color:#111;break-inside:avoid}
+  section.tab{display:none!important}
+  #tab-report{display:block!important}
+  .sub,.note,.log li,.log time,th,footer{color:#333}
+  .formula{background:#f2f2f2;color:#111;border-color:#bbb}
+  .credit{color:#0b7a68}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48" fill="none">
+      <rect x="6" y="4" width="36" height="40" rx="4" stroke="#6ea8ff" stroke-width="2.5"/>
+      <line x1="6" y1="17" x2="42" y2="17" stroke="#2a3763" stroke-width="2"/>
+      <line x1="6" y1="30" x2="42" y2="30" stroke="#2a3763" stroke-width="2"/>
+      <circle class="led" cx="13" cy="10.5" r="2.2" fill="#4ade80"/>
+      <circle class="led d2" cx="13" cy="23.5" r="2.2" fill="#38e1c6"/>
+      <circle class="led d3" cx="13" cy="36.5" r="2.2" fill="#ffb454"/>
+      <g class="fan-blades">
+        <path d="M32 10.5c2.6-1.4 2.6-4.4 0-5.6-2.6 1.2-2.6 4.2 0 5.6Z" fill="#38e1c6"/>
+        <path d="M32 10.5c2.6 1.4 5.2-.2 4.8-3-2.8-.6-5 1-4.8 3Z" fill="#6ea8ff"/>
+        <path d="M32 10.5c-2.6 1.4-2.6 4.4 0 5.6 2.6-1.2 2.6-4.2 0-5.6Z" fill="#38e1c6"/>
+        <path d="M32 10.5c-2.6-1.4-5.2.2-4.8 3 2.8.6 5-1 4.8-3Z" fill="#6ea8ff"/>
+      </g>
+      <rect x="20" y="21" width="16" height="5" rx="2" fill="#2a3763"/>
+      <rect x="20" y="34" width="16" height="5" rx="2" fill="#2a3763"/>
+    </svg>
+  </div>
+  <div>
+    <h1 data-i18n="title"></h1>
+    <div class="sub"><span data-i18n="subtitle"></span> · <span class="credit" data-i18n="credit"></span></div>
+  </div>
+  <div class="spacer"></div>
+  <button id="langBtn" type="button"></button>
+</header>
+
+<nav id="tabs" role="tablist"></nav>
+
+<main>
+  <!-- DASHBOARD -->
+  <section class="tab" id="tab-dashboard" role="tabpanel" aria-labelledby="tabbtn-dashboard">
+    <div class="grid" id="kpis"></div>
+    <h2 data-i18n="alerts"></h2>
+    <div id="alerts"></div>
+    <div class="two">
+      <div class="card">
+        <h2 data-i18n="loadByDevice"></h2>
+        <div id="chart"></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:18px;margin-top:0"><span data-i18n="rackView"></span> · <span id="rackSummary"></span></h2>
+        <div class="rack" id="rack"></div>
+      </div>
+    </div>
+    <h2 data-i18n="recentEvents"></h2>
+    <div class="card"><ul class="log" id="logMini"></ul></div>
+  </section>
+
+  <!-- DEVICES -->
+  <section class="tab" id="tab-devices" role="tabpanel" aria-labelledby="tabbtn-devices">
+    <div class="card">
+      <h2 id="formTitle"></h2>
+      <form id="devForm" novalidate>
+        <div class="row">
+          <label><span data-i18n="fName"></span><input id="fName" type="text" maxlength="60" autocomplete="off"></label>
+          <label><span data-i18n="fType"></span>
+            <select id="fType">
+              <option value="server"></option><option value="nas"></option><option value="switch"></option>
+              <option value="router"></option><option value="ups"></option><option value="gpu"></option><option value="other"></option>
+            </select>
+          </label>
+          <label><span data-i18n="fQty"></span><input id="fQty" type="number" min="1" max="200" step="1" value="1"></label>
+          <label><span data-i18n="fU"></span><input id="fU" type="number" min="0" max="52" step="0.5" value="1"></label>
+          <label><span data-i18n="fIdle"></span><input id="fIdle" type="number" min="0" max="100000" step="1" placeholder="40"></label>
+          <label><span data-i18n="fPeak"></span><input id="fPeak" type="number" min="0" max="100000" step="1" placeholder="120"></label>
+          <label class="check"><input id="fCrit" type="checkbox"><span data-i18n="fCrit"></span></label>
+        </div>
+        <div class="err" id="formErr" role="alert"></div>
+        <div class="actions">
+          <button class="primary" type="submit" id="submitBtn"></button>
+          <button type="button" id="cancelEdit" style="display:none"></button>
+        </div>
+      </form>
+      <p class="note" data-i18n="measureNote"></p>
+    </div>
+    <h2 data-i18n="deviceList"></h2>
+    <div class="card" id="devTableWrap"></div>
+  </section>
+
+  <!-- POWER -->
+  <section class="tab" id="tab-power" role="tabpanel" aria-labelledby="tabbtn-power">
+    <div class="card">
+      <h2 data-i18n="powerSettings"></h2>
+      <div class="settings" id="powerSettings"></div>
+    </div>
+    <h2 data-i18n="powerResults"></h2>
+    <div class="grid" id="powerKpis"></div>
+    <p class="note" data-i18n="upsNote"></p>
+  </section>
+
+  <!-- COOLING -->
+  <section class="tab" id="tab-cooling" role="tabpanel" aria-labelledby="tabbtn-cooling">
+    <div class="card">
+      <h2 data-i18n="coolingSettings"></h2>
+      <div class="settings" id="coolingSettings"></div>
+    </div>
+    <h2 data-i18n="coolingResults"></h2>
+    <div class="card bigfan">
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="#2a3763" stroke-width="3"/>
+        <circle cx="50" cy="50" r="34" stroke="#1e2a55" stroke-width="2"/>
+        <g class="fan-blades">
+          <path d="M50 50C58 34 74 30 84 38 76 50 62 54 50 50Z" fill="#38e1c6" opacity=".9"/>
+          <path d="M50 50C66 58 70 74 62 84 50 76 46 62 50 50Z" fill="#6ea8ff" opacity=".9"/>
+          <path d="M50 50C42 66 26 70 16 62 24 50 38 46 50 50Z" fill="#38e1c6" opacity=".9"/>
+          <path d="M50 50C34 42 30 26 38 16 50 24 54 38 50 50Z" fill="#6ea8ff" opacity=".9"/>
+        </g>
+        <circle cx="50" cy="50" r="8" fill="#161f3d" stroke="#38e1c6" stroke-width="2.5"/>
+      </svg>
+      <div>
+        <div style="font-size:26px;font-weight:800"><span id="fanCfm">0</span> <span class="unit" style="color:var(--muted);font-size:14px">CFM</span></div>
+        <div class="note" data-i18n="fanNote"></div>
+      </div>
+    </div>
+    <div class="grid" id="coolingKpis" style="margin-top:14px"></div>
+    <p class="note" data-i18n="coolingNote"></p>
+  </section>
+
+  <!-- REPORT -->
+  <section class="tab" id="tab-report" role="tabpanel" aria-labelledby="tabbtn-report">
+    <div class="card">
+      <h2 data-i18n="reportTitle"></h2>
+      <div id="reportBody"></div>
+      <div class="actions">
+        <button id="expJson" type="button"></button>
+        <button id="expCsv" type="button"></button>
+        <button id="impBtn" type="button"></button>
+        <input id="impFile" type="file" accept="application/json,.json" hidden>
+        <button id="printBtn" type="button"></button>
+        <button id="clearBtn" class="danger" type="button"></button>
+      </div>
+      <div class="err" id="reportErr" role="alert"></div>
+    </div>
+    <h2 data-i18n="formulas"></h2>
+    <div class="card" id="formulaList"></div>
+    <h2 data-i18n="eventLog"></h2>
+    <div class="card"><ul class="log" id="logFull"></ul></div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footerNote"></span> · <span class="credit" data-i18n="credit"></span>
+</footer>
+
+<script>
+"use strict";
+const I18N = {
+ar:{
+  title:"مخطط راك السيرفرات المنزلي", subtitle:"الطاقة والتبريد وUPS — حسابات حقيقية من أجهزتك الفعلية",
+  credit:"المبرمج مرتضى", langBtn:"English",
+  tabs:{dashboard:"لوحة التحكم",devices:"الأجهزة",power:"الطاقة وUPS",cooling:"التبريد",report:"التقرير"},
+  alerts:"التنبيهات الحقيقية", loadByDevice:"الحمل الأقصى حسب الجهاز (واط)", rackView:"منظر الراك",
+  recentEvents:"آخر الأحداث", eventLog:"سجل الأحداث الكامل",
+  kPeak:"الحمل الأقصى", kAvg:"الحمل المتوسط", kUtil:"استخدام القاطع", kRack:"مساحة الراك",
+  kBtu:"الحرارة", kCfm:"الهواء المطلوب", kCost:"تكلفة الكهرباء شهرياً", kUps:"زمن تشغيل UPS",
+  w:"واط", u:"U", min:"دقيقة", hour:"ساعة", perMonth:"/ شهر",
+  ofUsable:"من القدرة الآمنة", freeU:"متبقٍ", usedU:"مستخدم",
+  noDevices:"لا توجد أجهزة بعد — أضف أجهزتك الحقيقية من تبويب «الأجهزة» وستُحسب كل المؤشرات فوراً.",
+  noEvents:"لا أحداث بعد.",
+  alertOk:"كل شيء ضمن الحدود الآمنة حسب أرقامك الحالية.",
+  alertCircuitWarn:"استخدام القاطع فوق 80% من القدرة الآمنة — قريب من الحد، راقب الحمل أو وزّعه على قاطع ثانٍ.",
+  alertCircuitDanger:"الحمل الأقصى يتجاوز القدرة الآمنة للقاطع! خفّض الحمل أو انقل أجهزة لقاطع آخر قبل التشغيل.",
+  alertRackFull:"الراك ممتلئ تماماً — لا مساحة لأجهزة إضافية.",
+  alertRackOver:"الأجهزة تتجاوز ارتفاع الراك! زد ارتفاع الراك أو قلّل الأجهزة.",
+  alertUpsShort:"زمن UPS المتوقع أقل من هدفك — كبّر البطارية أو قلّل الأحمال الحرجة.",
+  alertAirShort:"تدفق الهواء المركّب أقل من المطلوب — الحرارة سترتفع فوق الهدف.",
+  alertNoCrit:"لا توجد أحمال حرجة معلّمة، لذلك لا يُحسب زمن UPS. علّم الأجهزة التي يجب أن تبقى تعمل عند انقطاع الكهرباء.",
+  alertCritZero:"الأحمال الحرجة المعلّمة تستهلك 0 واط بالمتوسط، لذلك لا يُحسب زمن UPS. راجع واط الخمول/الذروة وعامل الحمل.",
+  alertAirUnknown:"لم تُدخل تدفق الهواء المركّب فعلياً، فلا يمكن تأكيد سلامة التبريد. أدخله من تبويب التبريد.",
+  overMore:"U إضافية فوق السعة", targetWord:"الهدف", actualWord:"فعلي من الهواء المركّب",
+  addDevice:"إضافة جهاز حقيقي", editDevice:"تعديل الجهاز", fName:"اسم الجهاز", fType:"النوع", fQty:"العدد",
+  fU:"الارتفاع U لكل جهاز", fIdle:"واط الخمول", fPeak:"واط الذروة", fCrit:"حمل حرج (على UPS)",
+  types:{server:"سيرفر",nas:"تخزين NAS",switch:"سويتش شبكة",router:"راوتر",ups:"UPS",gpu:"محطة GPU",other:"أخرى"},
+  add:"إضافة الجهاز", save:"حفظ التعديل", cancel:"إلغاء", edit:"تعديل", del:"حذف",
+  measureNote:"أدخل أرقاماً مقاسة فعلاً إن أمكن (من شاشة UPS أو مقياس كهرباء ذكي أو ملصق الجهاز). واط الخمول = الاستهلاك وهو هادئ، وواط الذروة = أعلى استهلاك تحت الحمل الكامل. لا توجد بيانات جاهزة في هذا المشروع — كل رقم منك.",
+  deviceList:"قائمة الأجهزة", colName:"الجهاز", colQty:"العدد", colU:"U", colIdle:"خمول W", colPeak:"ذروة W", colTotal:"المجموع ذروة W", colCrit:"حرج", colAct:"إجراءات",
+  yes:"نعم", no:"لا",
+  errName:"أدخل اسم الجهاز.", errQty:"العدد يجب أن يكون بين 1 و200.", errU:"الارتفاع U يجب أن يكون بين 0 و52.",
+  errWatts:"الواط يجب أن يكون رقماً بين 0 و100000.", errPeakIdle:"واط الذروة لا يمكن أن يكون أقل من واط الخمول.",
+  powerSettings:"إعدادات الكهرباء وUPS", powerResults:"نتائج الطاقة",
+  sVoltage:"الجهد (فولت)", sBreaker:"قاطع التيار (أمبير)", sContinuous:"حد الحمل المستمر %", sPf:"عامل القدرة PF",
+  sLoadFactor:"عامل الحمل بين الخمول والذروة %", sPrice:"سعر الكيلوواط ساعة", sCurrency:"العملة",
+  sUpsWh:"بطارية UPS (Wh)", sUpsEff:"كفاءة UPS %", sUpsTarget:"هدف زمن UPS (دقيقة)", sRackU:"ارتفاع الراك (U)",
+  pUsable:"القدرة الآمنة للقاطع", pAmps:"التيار عند الذروة", pHeadroom:"الهامش المتبقي",
+  pKwhDay:"استهلاك يومي", pKwhMonth:"استهلاك شهري", pKwhYear:"استهلاك سنوي",
+  pCostDay:"تكلفة يومية", pCostYear:"تكلفة سنوية", pCritLoad:"الحمل الحرج المتوسط",
+  pUpsRuntime:"زمن UPS المتوقع", pUpsNeed:"بطارية لازمة للهدف",
+  amps:"أمبير", kwh:"kWh",
+  upsNote:"زمن UPS تقدير هندسي: طاقة البطارية × الكفاءة ÷ الحمل الحرج المتوسط. الزمن الفعلي يتأثر بعمر البطارية وحرارتها ونوعها — اعتبره تخطيطاً لا ضماناً، وجرّب فعلياً بفصل الكهرباء مرة بأمان.",
+  coolingSettings:"إعدادات التبريد", coolingResults:"نتائج التبريد",
+  sDeltaT:"ارتفاع الحرارة المسموح ΔT (°C)", sAmbient:"حرارة هواء الدخول (°C)",
+  sInstalledCfm:"تدفق الهواء المركّب فعلياً (CFM)", sMargin:"هامش أمان الحرارة %",
+  cHeatW:"حمل الحرارة مع الهامش", cBtu:"الحرارة BTU/hr", cTons:"طن تبريد", cCfm:"الهواء المطلوب CFM",
+  cM3h:"الهواء المطلوب m³/h", cExhaust:"حرارة هواء الخروج المتوقعة", cAirMargin:"هامش تدفق الهواء",
+  fanNote:"سرعة دوران المروحة تعكس تدفق الهواء المطلوب المحسوب من حملك الحقيقي.",
+  coolingNote:"كل واط يستهلكه الراك يتحول تقريباً إلى حرارة في الغرفة. الحساب: BTU/hr = واط × 3.412، وCFM = BTU ÷ (1.08 × ΔT بالفهرنهايت). تدفق المراوح الفعلي أقل من المكتوب عليها بسبب الفلاتر والأبواب — قارن برقمك المركّب الحقيقي.",
+  reportTitle:"ملخص التقرير", expJson:"تصدير JSON", expCsv:"تصدير CSV للأجهزة", imp:"استيراد JSON",
+  print:"طباعة التقرير", clear:"مسح كل البيانات",
+  confirmClear:"سيُحذف كل شيء (الأجهزة والإعدادات والسجل). متأكد؟",
+  confirmDelete:"حذف هذا الجهاز؟",
+  formulas:"المعادلات المستخدمة (حقيقية وقابلة للتحقق)",
+  footerNote:"كل الحسابات تتم في متصفحك على أرقامك أنت، وتُحفظ محلياً على جهازك فقط. لا بيانات وهمية ولا محاكاة.",
+  repDevices:"عدد الأجهزة (مع التكرار)", repPeak:"الحمل الأقصى", repAvg:"الحمل المتوسط",
+  repUtil:"استخدام القاطع", repCost:"التكلفة الشهرية", repBtu:"الحرارة", repCfm:"الهواء المطلوب",
+  repUps:"زمن UPS المتوقع", repRack:"مساحة الراك المستخدمة",
+  importOk:"تم الاستيراد بنجاح.", importBad:"ملف غير صالح — لم يتغير شيء.",
+  evAdded:"أُضيف جهاز", evEdited:"عُدّل جهاز", evDeleted:"حُذف جهاز", evSettings:"تغيّرت الإعدادات",
+  evImported:"استُوردت بيانات", evCleared:"مُسحت كل البيانات", evExported:"صُدّرت بيانات",
+  notCalc:"غير محسوب",
+  formulasList:["القدرة الآمنة للقاطع W = V × A × PF × حد الحمل المستمر%","الحمل المتوسط W = الخمول + (الذروة − الخمول) × عامل الحمل%","kWh/يوم = الحمل المتوسط W × 24 ÷ 1000","BTU/hr = واط الذروة × (1 + هامش الأمان%) × 3.412142","CFM = BTU/hr ÷ (1.08 × ΔT بالفهرنهايت)، وΔT°F = ΔT°C × 1.8","m³/h = CFM × 1.69901","ساعات UPS = بطارية Wh × الكفاءة% ÷ الحمل الحرج المتوسط W","بطارية Wh اللازمة = الحمل الحرج W × ساعات الهدف ÷ الكفاءة%"]
+},
+en:{
+  title:"Homelab Rack Planner", subtitle:"Power, cooling & UPS — real calculations from your actual gear",
+  credit:"Programmer Mortada", langBtn:"العربية",
+  tabs:{dashboard:"Dashboard",devices:"Devices",power:"Power & UPS",cooling:"Cooling",report:"Report"},
+  alerts:"Live alerts", loadByDevice:"Peak load by device (W)", rackView:"Rack view",
+  recentEvents:"Recent events", eventLog:"Full event log",
+  kPeak:"Peak load", kAvg:"Average load", kUtil:"Circuit utilization", kRack:"Rack space",
+  kBtu:"Heat", kCfm:"Required airflow", kCost:"Electricity cost / month", kUps:"UPS runtime",
+  w:"W", u:"U", min:"min", hour:"h", perMonth:"/ month",
+  ofUsable:"of safe capacity", freeU:"free", usedU:"used",
+  noDevices:"No devices yet — add your real gear in the Devices tab and every indicator calculates instantly.",
+  noEvents:"No events yet.",
+  alertOk:"Everything is within safe limits for your current numbers.",
+  alertCircuitWarn:"Circuit use is above 80% of safe capacity — close to the limit; watch the load or split it across a second circuit.",
+  alertCircuitDanger:"Peak load exceeds the circuit's safe capacity! Reduce load or move gear to another circuit before running it.",
+  alertRackFull:"The rack is completely full — no room for more gear.",
+  alertRackOver:"Your gear exceeds the rack height! Use a taller rack or remove devices.",
+  alertUpsShort:"Expected UPS runtime is below your target — enlarge the battery or cut critical loads.",
+  alertAirShort:"Installed airflow is below what's required — temperature will rise above target.",
+  alertNoCrit:"No critical loads marked, so UPS runtime is not calculated. Mark the gear that must stay up during an outage.",
+  alertCritZero:"Marked critical loads average 0 W, so UPS runtime is not calculated. Check idle/peak watts and load factor.",
+  alertAirUnknown:"Installed airflow is not entered, so cooling safety cannot be confirmed. Enter it in the Cooling tab.",
+  overMore:"U more over capacity", targetWord:"target", actualWord:"actual from installed airflow",
+  addDevice:"Add a real device", editDevice:"Edit device", fName:"Device name", fType:"Type", fQty:"Quantity",
+  fU:"Height U each", fIdle:"Idle watts", fPeak:"Peak watts", fCrit:"Critical load (on UPS)",
+  types:{server:"Server",nas:"NAS storage",switch:"Network switch",router:"Router",ups:"UPS",gpu:"GPU station",other:"Other"},
+  add:"Add device", save:"Save changes", cancel:"Cancel", edit:"Edit", del:"Delete",
+  measureNote:"Enter measured numbers if you can (UPS display, smart plug meter, or device label). Idle watts = draw while quiet, peak watts = highest draw under full load. This project ships with no preset data — every number is yours.",
+  deviceList:"Device list", colName:"Device", colQty:"Qty", colU:"U", colIdle:"Idle W", colPeak:"Peak W", colTotal:"Total peak W", colCrit:"Critical", colAct:"Actions",
+  yes:"Yes", no:"No",
+  errName:"Enter a device name.", errQty:"Quantity must be between 1 and 200.", errU:"Height U must be between 0 and 52.",
+  errWatts:"Watts must be a number between 0 and 100000.", errPeakIdle:"Peak watts cannot be less than idle watts.",
+  powerSettings:"Electrical & UPS settings", powerResults:"Power results",
+  sVoltage:"Voltage (V)", sBreaker:"Breaker (A)", sContinuous:"Continuous-load limit %", sPf:"Power factor PF",
+  sLoadFactor:"Load factor idle→peak %", sPrice:"Price per kWh", sCurrency:"Currency",
+  sUpsWh:"UPS battery (Wh)", sUpsEff:"UPS efficiency %", sUpsTarget:"UPS runtime target (min)", sRackU:"Rack height (U)",
+  pUsable:"Safe circuit capacity", pAmps:"Current at peak", pHeadroom:"Remaining headroom",
+  pKwhDay:"Energy / day", pKwhMonth:"Energy / month", pKwhYear:"Energy / year",
+  pCostDay:"Cost / day", pCostYear:"Cost / year", pCritLoad:"Average critical load",
+  pUpsRuntime:"Expected UPS runtime", pUpsNeed:"Battery needed for target",
+  amps:"A", kwh:"kWh",
+  upsNote:"UPS runtime is an engineering estimate: battery Wh × efficiency ÷ average critical load. Real runtime depends on battery age, temperature and chemistry — treat it as planning, not a guarantee, and test once by safely pulling the plug.",
+  coolingSettings:"Cooling settings", coolingResults:"Cooling results",
+  sDeltaT:"Allowed temperature rise ΔT (°C)", sAmbient:"Intake air temperature (°C)",
+  sInstalledCfm:"Actually installed airflow (CFM)", sMargin:"Heat safety margin %",
+  cHeatW:"Heat load with margin", cBtu:"Heat BTU/hr", cTons:"Cooling tons", cCfm:"Required airflow CFM",
+  cM3h:"Required airflow m³/h", cExhaust:"Expected exhaust temperature", cAirMargin:"Airflow margin",
+  fanNote:"Fan spin speed reflects the required airflow calculated from your real load.",
+  coolingNote:"Almost every watt the rack consumes becomes heat in the room. Math: BTU/hr = W × 3.412, CFM = BTU ÷ (1.08 × ΔT in °F). Real fan airflow is below the label rating due to filters and doors — compare against your actual installed figure.",
+  reportTitle:"Report summary", expJson:"Export JSON", expCsv:"Export devices CSV", imp:"Import JSON",
+  print:"Print report", clear:"Clear all data",
+  confirmClear:"Everything will be deleted (devices, settings, log). Sure?",
+  confirmDelete:"Delete this device?",
+  formulas:"Formulas used (real and verifiable)",
+  footerNote:"All calculations run in your browser on your own numbers and are stored only on your device. No fake data, no simulation.",
+  repDevices:"Devices (incl. quantity)", repPeak:"Peak load", repAvg:"Average load",
+  repUtil:"Circuit utilization", repCost:"Monthly cost", repBtu:"Heat", repCfm:"Required airflow",
+  repUps:"Expected UPS runtime", repRack:"Rack space used",
+  importOk:"Import succeeded.", importBad:"Invalid file — nothing changed.",
+  evAdded:"Device added", evEdited:"Device edited", evDeleted:"Device deleted", evSettings:"Settings changed",
+  evImported:"Data imported", evCleared:"All data cleared", evExported:"Data exported",
+  notCalc:"not calculated",
+  formulasList:["Safe circuit W = V × A × PF × continuous%","Average W = idle + (peak − idle) × loadFactor%","kWh/day = average W × 24 ÷ 1000","BTU/hr = peak W × (1 + margin%) × 3.412142","CFM = BTU/hr ÷ (1.08 × ΔT°F),  ΔT°F = ΔT°C × 1.8","m³/h = CFM × 1.69901","UPS hours = battery Wh × efficiency% ÷ critical average W","Battery Wh needed = critical W × target hours ÷ efficiency%"]
+}};
+
+const ICONS = {
+  dashboard:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>',
+  devices:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1" fill="currentColor"/><circle cx="7" cy="16.5" r="1" fill="currentColor"/></svg>',
+  power:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" stroke-linejoin="round"/></svg>',
+  cooling:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M12 10c0-3 1-6 4-7 1 3-1 6-4 7ZM14 12c3 0 6 1 7 4-3 1-6-1-7-4ZM12 14c0 3-1 6-4 7-1-3 1-6 4-7ZM10 12c-3 0-6-1-7-4 3-1 6 1 7 4Z"/></svg>',
+  report:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z" stroke-linejoin="round"/><path d="M9 12h6M9 16h6"/></svg>',
+  bolt:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" stroke-linejoin="round"/></svg>',
+  gauge:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.6" fill="currentColor"/></svg>',
+  flame:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c1 4-4 5-4 9a4.5 4.5 0 0 0 9 0c0-2-1-3-2-4 0 2-1 2-1 2 1-3-1-6-2-7Z" stroke-linejoin="round"/></svg>',
+  wind:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h14a3 3 0 1 1-3 3M3 16h7"/></svg>',
+  coin:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.7"/></svg>',
+  battery:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="17" height="9" rx="2"/><path d="M22 11v3M6 11v3M10 11v3"/></svg>',
+  rack:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 8h14M5 14h14"/></svg>',
+  ok:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+  warn:'<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3Z" stroke-linejoin="round"/><path d="M12 10v4M12 17.5v.5"/></svg>'
+};
+
+const DEFAULT_SETTINGS = {voltage:230,breaker:16,continuous:80,pf:0.95,loadFactor:50,price:0.10,currency:"$",
+  upsWh:1000,upsEff:85,upsTarget:30,rackU:24,deltaT:10,ambient:24,installedCfm:0,margin:10};
+const KEY = "homelab-rack-planner-v1";
+const SETTING_RANGES = {voltage:[1,1000],breaker:[1,400],continuous:[10,100],pf:[0.1,1],loadFactor:[0,100],
+  price:[0,1000],upsWh:[0,1000000],upsEff:[1,100],upsTarget:[0,100000],rackU:[1,60],
+  deltaT:[1,40],ambient:[-20,60],installedCfm:[0,1000000],margin:[0,200]};
+const SETTING_LABELS = {voltage:"sVoltage",breaker:"sBreaker",continuous:"sContinuous",pf:"sPf",loadFactor:"sLoadFactor",
+  price:"sPrice",currency:"sCurrency",upsWh:"sUpsWh",upsEff:"sUpsEff",upsTarget:"sUpsTarget",rackU:"sRackU",
+  deltaT:"sDeltaT",ambient:"sAmbient",installedCfm:"sInstalledCfm",margin:"sMargin"};
+function clampSettings(raw){
+  const out = Object.assign({}, DEFAULT_SETTINGS);
+  if(raw && typeof raw==="object" && !Array.isArray(raw)){
+    for(const k of Object.keys(SETTING_RANGES)){
+      const v = Number(raw[k]);
+      if(isFinite(v)) out[k] = Math.min(SETTING_RANGES[k][1], Math.max(SETTING_RANGES[k][0], v));
+    }
+    if(typeof raw.currency==="string" && raw.currency.trim()) out.currency = raw.currency.trim().slice(0,8);
+  }
+  out.rackU = Math.round(out.rackU);
+  return out;
+}
+function sanitizeDevices(raw, strict){
+  if(!Array.isArray(raw) || raw.length>500) { if(strict) throw new Error("bad"); return []; }
+  const out = [];
+  for(const d of raw){
+    const ok = d && typeof d.name==="string" && d.name.trim() &&
+      [d.qty,d.u,d.idle,d.peak].every(v=>typeof v==="number" && isFinite(v)) &&
+      Number.isInteger(d.qty) && d.qty>=1 && d.qty<=200 && d.u>=0 && d.u<=52 &&
+      d.idle>=0 && d.idle<=100000 && d.peak>=d.idle && d.peak<=100000;
+    if(!ok){ if(strict) throw new Error("bad"); continue; }
+    out.push({id:(typeof d.id==="string" && /^[A-Za-z0-9_-]+$/.test(d.id)) ? d.id : "d"+Math.random().toString(36).slice(2,10),
+      name:d.name.trim().slice(0,60), type:I18N.en.types[d.type]?d.type:"other",
+      qty:d.qty, u:d.u, idle:d.idle, peak:d.peak, crit:d.crit===true});
+  }
+  return out;
+}
+function sanitizeLog(raw){
+  if(!Array.isArray(raw)) return [];
+  return raw.filter(e=>e && isFinite(e.ts) && typeof e.key==="string" && /^ev[A-Z]/.test(e.key))
+            .map(e=>({ts:e.ts, key:e.key, detail:typeof e.detail==="string"?e.detail.slice(0,120):""}))
+            .slice(0,200);
+}
+let state = load();
+let editingId = null;
+let formErrKey = "";
+let renderedLang = null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const s = JSON.parse(raw);
+      if(s && typeof s==="object")
+        return {lang:s.lang==="en"?"en":"ar", devices:sanitizeDevices(s.devices,false),
+                settings:clampSettings(s.settings), log:sanitizeLog(s.log)};
+    }
+  }catch(e){}
+  return {lang:"ar", devices:[], settings:Object.assign({},DEFAULT_SETTINGS), log:[]};
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+const t = () => I18N[state.lang];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(n, d){
+  if(n===null || n===undefined || !isFinite(n)) return "—";
+  if(Math.abs(n) < 0.5*Math.pow(10,-(d||0))) n = 0;
+  return Number(n).toLocaleString(state.lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d===undefined?0:d, minimumFractionDigits:0});
+}
+function logEvent(key, detail){
+  state.log.unshift({ts:Date.now(), key:key, detail:detail||""});
+  state.log = state.log.slice(0,200);
+}
+
+function compute(){
+  const s = state.settings;
+  let peak=0, idle=0, critPeak=0, critIdle=0, rackUsed=0, count=0;
+  for(const d of state.devices){
+    peak += d.qty*d.peak; idle += d.qty*d.idle; rackUsed += d.qty*d.u; count += d.qty;
+    if(d.crit){ critPeak += d.qty*d.peak; critIdle += d.qty*d.idle; }
+  }
+  const lf = s.loadFactor/100;
+  const avg = idle + (peak-idle)*lf;
+  const critAvg = critIdle + (critPeak-critIdle)*lf;
+  const usable = s.voltage*s.breaker*s.pf*(s.continuous/100);
+  const util = usable>0 ? peak/usable*100 : 0;
+  const ampsPeak = (s.voltage*s.pf)>0 ? peak/(s.voltage*s.pf) : 0;
+  const kwhDay = avg*24/1000, kwhMonth = kwhDay*30.44, kwhYear = kwhDay*365;
+  const heatW = peak*(1+s.margin/100);
+  const btu = heatW*3.412142, tons = btu/12000;
+  const cfm = s.deltaT>0 ? btu/(1.08*(s.deltaT*1.8)) : 0;
+  const m3h = cfm*1.69901;
+  const airMargin = (s.installedCfm>0 && cfm>0) ? (s.installedCfm-cfm)/cfm*100 : null;
+  const upsHours = critAvg>0 ? (s.upsWh*(s.upsEff/100))/critAvg : null;
+  const upsNeedWh = critAvg>0 && s.upsEff>0 ? critAvg*(s.upsTarget/60)/(s.upsEff/100) : null;
+  const critMarked = state.devices.some(d=>d.crit);
+  let exhaustC = null;
+  if(peak>0){
+    exhaustC = s.installedCfm>0 ? s.ambient + (btu/(1.08*s.installedCfm))/1.8 : s.ambient + s.deltaT;
+  }
+  return {peak,idle,avg,critPeak,critAvg,critMarked,exhaustC,rackUsed,count,usable,util,ampsPeak,
+          kwhDay,kwhMonth,kwhYear,heatW,btu,tons,cfm,m3h,airMargin,upsHours,upsNeedWh};
+}
+
+function kpi(icon,label,value,unit,hint,barPct,barClass){
+  return '<div class="card kpi"><div class="label">'+icon+esc(label)+'</div>'+
+    '<div class="value">'+value+' <span class="unit">'+esc(unit||"")+'</span></div>'+
+    (hint?'<div class="hint"><bdi>'+hint+'</bdi></div>':"")+
+    (barPct!==null && barPct!==undefined ? '<div class="bar '+(barClass||"")+'"><i data-w="'+Math.min(100,Math.max(0,barPct))+'" style="width:0%"></i></div>' : "")+
+    '</div>';
+}
+function barClassFor(pct){ return pct>100?"danger":(pct>80?"warn":""); }
+
+function activateTab(name){
+  document.querySelectorAll("nav button").forEach(x=>{
+    x.classList.toggle("active", x.dataset.tab===name);
+    x.setAttribute("aria-selected", x.dataset.tab===name ? "true" : "false");
+  });
+  document.querySelectorAll("section.tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+name));
+}
+function resetForm(){
+  editingId = null; formErrKey = "";
+  $("devForm").reset();
+  $("fQty").value = 1; $("fU").value = 1;
+}
+function render(){
+  const L = t(), s = state.settings, c = compute();
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang==="ar" ? "rtl" : "ltr";
+  document.title = L.title + " | " + L.credit;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = L[el.dataset.i18n]||""; });
+  $("langBtn").textContent = L.langBtn;
+
+  // tabs
+  const activeTab = document.querySelector("nav button.active")?.dataset.tab || "dashboard";
+  if(renderedLang !== state.lang){
+    renderedLang = state.lang;
+    $("tabs").innerHTML = Object.keys(L.tabs).map(k=>
+      '<button type="button" role="tab" id="tabbtn-'+k+'" aria-controls="tab-'+k+'" aria-selected="'+(k===activeTab)+'" data-tab="'+k+'" class="'+(k===activeTab?"active":"")+'">'+ICONS[k]+esc(L.tabs[k])+'</button>').join("");
+    const tabBtns = Array.from(document.querySelectorAll("nav button"));
+    tabBtns.forEach((b,i)=>{
+      b.addEventListener("click",()=>activateTab(b.dataset.tab));
+      b.addEventListener("keydown",e=>{
+        let j = null;
+        if(e.key==="ArrowRight"||e.key==="ArrowDown") j=(i+1)%tabBtns.length;
+        else if(e.key==="ArrowLeft"||e.key==="ArrowUp") j=(i-1+tabBtns.length)%tabBtns.length;
+        else if(e.key==="Home") j=0;
+        else if(e.key==="End") j=tabBtns.length-1;
+        if(j!==null){ e.preventDefault(); activateTab(tabBtns[j].dataset.tab); tabBtns[j].focus(); }
+      });
+    });
+  }
+  document.querySelectorAll("nav button").forEach(x=>{
+    x.classList.toggle("active", x.dataset.tab===activeTab);
+    x.setAttribute("aria-selected", x.dataset.tab===activeTab ? "true" : "false");
+  });
+  $("formErr").textContent = formErrKey ? (L[formErrKey]||"") : "";
+  document.querySelectorAll("section.tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+activeTab));
+
+  // device type options
+  const typeSel = $("fType"), curType = typeSel.value || "server";
+  typeSel.innerHTML = Object.keys(L.types).map(k=>'<option value="'+k+'">'+esc(L.types[k])+'</option>').join("");
+  typeSel.value = L.types[curType] ? curType : "server";
+  $("formTitle").textContent = editingId ? L.editDevice : L.addDevice;
+  $("submitBtn").textContent = editingId ? L.save : L.add;
+  $("cancelEdit").textContent = L.cancel;
+  $("cancelEdit").style.display = editingId ? "" : "none";
+
+  // KPIs
+  const rackPct = s.rackU>0 ? c.rackUsed/s.rackU*100 : 0;
+  $("kpis").innerHTML =
+    kpi(ICONS.bolt,L.kPeak,fmt(c.peak),L.w,esc(L.kAvg)+": "+fmt(c.avg)+" "+L.w, null) +
+    kpi(ICONS.gauge,L.kUtil,fmt(c.util,1),"%",fmt(c.peak)+" / "+fmt(c.usable)+" "+L.w+" "+esc(L.ofUsable), c.util, barClassFor(c.util)) +
+    kpi(ICONS.rack,L.kRack,fmt(c.rackUsed,1)+" / "+fmt(s.rackU),L.u,fmt(Math.max(0,s.rackU-c.rackUsed),1)+"U "+esc(L.freeU), rackPct, barClassFor(rackPct)) +
+    kpi(ICONS.flame,L.kBtu,fmt(c.btu),"BTU/hr",fmt(c.tons,2)+" "+esc(L.cTons), null) +
+    kpi(ICONS.wind,L.kCfm,fmt(c.cfm),"CFM",fmt(c.m3h)+" m³/h", null) +
+    kpi(ICONS.coin,L.kCost,fmt(c.kwhMonth*s.price,2),s.currency,fmt(c.kwhMonth,1)+" kWh "+esc(L.perMonth), null) +
+    kpi(ICONS.battery,L.kUps, c.upsHours===null?"—":fmt(c.upsHours*60, c.upsHours*60<120?1:0), c.upsHours===null?esc(L.notCalc):L.min,
+        c.upsHours===null?esc(c.critMarked?L.alertCritZero:L.alertNoCrit):("≈ "+fmt(c.upsHours,2)+" "+L.hour), null);
+
+  // alerts
+  const alerts = [];
+  if(state.devices.length===0){
+    alerts.push({cls:"warn",msg:L.noDevices});
+  } else {
+    if(c.util>100) alerts.push({cls:"danger",msg:L.alertCircuitDanger});
+    else if(c.util>80) alerts.push({cls:"warn",msg:L.alertCircuitWarn});
+    if(c.rackUsed>s.rackU) alerts.push({cls:"danger",msg:L.alertRackOver});
+    else if(c.rackUsed===s.rackU && s.rackU>0) alerts.push({cls:"warn",msg:L.alertRackFull});
+    if(!c.critMarked) alerts.push({cls:"warn",msg:L.alertNoCrit});
+    else if(c.critAvg<=0) alerts.push({cls:"warn",msg:L.alertCritZero});
+    else if(c.upsHours!==null && c.upsHours*60 < s.upsTarget) alerts.push({cls:"warn",msg:L.alertUpsShort});
+    if(s.installedCfm>0 && c.cfm>s.installedCfm) alerts.push({cls:"warn",msg:L.alertAirShort});
+    else if(s.installedCfm<=0 && c.cfm>0) alerts.push({cls:"warn",msg:L.alertAirUnknown});
+    if(alerts.length===0) alerts.push({cls:"ok",msg:L.alertOk});
+  }
+  $("alerts").innerHTML = alerts.map(a=>'<div class="alert '+a.cls+'">'+(a.cls==="ok"?ICONS.ok:ICONS.warn)+'<div>'+esc(a.msg)+'</div></div>').join("");
+
+  // chart
+  if(state.devices.length===0){
+    $("chart").innerHTML = '<div class="empty">'+esc(L.noDevices)+'</div>';
+  } else {
+    const rows = state.devices.map(d=>({name:d.name,total:d.qty*d.peak})).sort((a,b)=>b.total-a.total);
+    const max = Math.max.apply(null, rows.map(r=>r.total).concat([1]));
+    $("chart").innerHTML = rows.map(r=>
+      '<div class="chart-row"><div class="chart-name" title="'+esc(r.name)+'">'+esc(r.name)+'</div><div class="bar"><i data-w="'+(r.total/max*100)+'" style="width:0%'+(r.total>0?';min-width:2px':'')+'"></i></div><div class="chart-val">'+fmt(r.total)+' '+L.w+'</div></div>').join("");
+  }
+
+  // rack view
+  $("rackSummary").textContent = fmt(c.rackUsed,1)+"U "+L.usedU+" / "+fmt(s.rackU)+"U";
+  const slots = [];
+  const totalSlots = Math.max(1, Math.round(s.rackU));
+  const spans = [];
+  let cursor = 0;
+  for(const d of state.devices){
+    const span = d.qty*d.u;
+    if(span>0) spans.push({start:cursor, end:cursor+span, name:d.name, crit:d.crit});
+    cursor += span;
+  }
+  const overSlots = Math.max(0, Math.ceil(c.rackUsed - totalSlots));
+  const shownOver = Math.min(overSlots, 12);
+  for(let i=0;i<totalSlots+shownOver;i++){
+    const hit = spans.filter(sp=>sp.start < i+1 && sp.end > i);
+    if(hit.length===0){
+      slots.push('<div class="slot">'+fmt(i+1)+'U</div>');
+    } else {
+      const first = hit.find(sp=>sp.start>=i && sp.start<i+1) || hit[0];
+      const label = (first.start>=i && first.start<i+1) ? first.name : "";
+      const cls = i>=totalSlots ? "slot over" : ("slot filled"+(hit.some(sp=>sp.crit)?" crit":""));
+      slots.push('<div class="'+cls+'" title="'+esc(hit.map(sp=>sp.name).join(" + "))+'">'+esc(label)+(i>=totalSlots?" ⚠":"")+'</div>');
+    }
+  }
+  if(overSlots>shownOver)
+    slots.push('<div class="slot over">+'+fmt(overSlots-shownOver)+' '+esc(L.overMore)+' ⚠</div>');
+  $("rack").innerHTML = slots.join("");
+
+  // devices table
+  if(state.devices.length===0){
+    $("devTableWrap").innerHTML = '<div class="empty">'+esc(L.noDevices)+'</div>';
+  } else {
+    $("devTableWrap").innerHTML = '<div style="overflow-x:auto"><table><thead><tr>'+
+      [L.colName,L.colQty,L.colU,L.colIdle,L.colPeak,L.colTotal,L.colCrit,L.colAct].map(h=>'<th>'+esc(h)+'</th>').join("")+
+      '</tr></thead><tbody>'+
+      state.devices.map(d=>'<tr><td><strong>'+esc(d.name)+'</strong><br><span class="badge">'+esc(L.types[d.type]||d.type)+'</span></td>'+
+        '<td>'+fmt(d.qty)+'</td><td>'+fmt(d.qty*d.u,1)+'</td><td>'+fmt(d.idle)+'</td><td>'+fmt(d.peak)+'</td>'+
+        '<td><strong>'+fmt(d.qty*d.peak)+'</strong></td>'+
+        '<td>'+(d.crit?'<span class="badge crit">'+esc(L.yes)+'</span>':esc(L.no))+'</td>'+
+        '<td style="white-space:nowrap"><button type="button" data-edit="'+esc(d.id)+'" aria-label="'+esc(L.edit+" "+d.name)+'">'+esc(L.edit)+'</button> '+
+        '<button type="button" class="danger" data-del="'+esc(d.id)+'" aria-label="'+esc(L.del+" "+d.name)+'">'+esc(L.del)+'</button></td></tr>').join("")+
+      '</tbody></table></div>';
+    $("devTableWrap").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>startEdit(b.dataset.edit)));
+    $("devTableWrap").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>deleteDevice(b.dataset.del)));
+  }
+
+  // settings forms
+  buildSettings("powerSettings", [
+    ["voltage",L.sVoltage,1,1000,1],["breaker",L.sBreaker,1,400,1],["continuous",L.sContinuous,10,100,1],
+    ["pf",L.sPf,0.1,1,0.01],["loadFactor",L.sLoadFactor,0,100,1],["price",L.sPrice,0,1000,0.01],
+    ["upsWh",L.sUpsWh,0,1000000,10],["upsEff",L.sUpsEff,1,100,1],["upsTarget",L.sUpsTarget,0,100000,1],
+    ["rackU",L.sRackU,1,60,1]
+  ], true);
+  buildSettings("coolingSettings", [
+    ["deltaT",L.sDeltaT,1,40,0.5],["ambient",L.sAmbient,-20,60,0.5],
+    ["installedCfm",L.sInstalledCfm,0,1000000,10],["margin",L.sMargin,0,200,1]
+  ], false);
+
+  // power KPIs
+  $("powerKpis").innerHTML =
+    kpi(ICONS.gauge,L.pUsable,fmt(c.usable),L.w,fmt(s.voltage)+"V × "+fmt(s.breaker)+"A × PF "+fmt(s.pf,2)+" × "+fmt(s.continuous)+"%", c.util, barClassFor(c.util)) +
+    kpi(ICONS.bolt,L.pAmps,fmt(c.ampsPeak,2),L.amps,esc(L.kPeak)+": "+fmt(c.peak)+" "+L.w, null) +
+    kpi(ICONS.bolt,L.pHeadroom,fmt(c.usable-c.peak),L.w,fmt(100-c.util,1)+"%", 100-c.util, c.usable-c.peak<0?"danger":(c.util>80?"warn":"")) +
+    kpi(ICONS.coin,L.pKwhDay,fmt(c.kwhDay,2),L.kwh,fmt(c.kwhDay*s.price,2)+" "+esc(s.currency), null) +
+    kpi(ICONS.coin,L.pKwhMonth,fmt(c.kwhMonth,1),L.kwh,fmt(c.kwhMonth*s.price,2)+" "+esc(s.currency), null) +
+    kpi(ICONS.coin,L.pKwhYear,fmt(c.kwhYear),L.kwh,fmt(c.kwhYear*s.price,2)+" "+esc(s.currency), null) +
+    kpi(ICONS.battery,L.pCritLoad,fmt(c.critAvg),L.w,esc(L.kPeak)+": "+fmt(c.critPeak)+" "+L.w, null) +
+    kpi(ICONS.coin,L.pCostDay,fmt(c.kwhDay*s.price,2),s.currency,fmt(c.kwhDay,2)+" kWh", null) +
+    kpi(ICONS.coin,L.pCostYear,fmt(c.kwhYear*s.price,2),s.currency,fmt(c.kwhYear)+" kWh", null) +
+    kpi(ICONS.battery,L.pUpsRuntime,c.upsHours===null?"—":fmt(c.upsHours*60, c.upsHours*60<120?1:0),c.upsHours===null?esc(L.notCalc):L.min,
+        c.upsHours===null?esc(c.critMarked?L.alertCritZero:L.alertNoCrit):("≈ "+fmt(c.upsHours,2)+" "+L.hour), null) +
+    kpi(ICONS.battery,L.pUpsNeed,c.upsNeedWh===null?"—":fmt(c.upsNeedWh),"Wh",esc(L.sUpsTarget)+": "+fmt(s.upsTarget)+" "+L.min, null);
+
+  // cooling
+  $("fanCfm").textContent = fmt(c.cfm);
+  const dur = c.cfm<=0 ? 6 : Math.max(0.35, Math.min(4, 900/Math.max(c.cfm,1)));
+  document.documentElement.style.setProperty("--fan-dur", dur+"s");
+  document.documentElement.style.setProperty("--fan-play", c.cfm<=0 ? "paused" : "running");
+  $("coolingKpis").innerHTML =
+    kpi(ICONS.flame,L.cHeatW,fmt(c.heatW),L.w,esc(L.kPeak)+" "+fmt(c.peak)+" "+L.w+" + "+fmt(s.margin)+"%", null) +
+    kpi(ICONS.flame,L.cBtu,fmt(c.btu),"BTU/hr",fmt(c.tons,2)+" "+esc(L.cTons), null) +
+    kpi(ICONS.wind,L.cCfm,fmt(c.cfm),"CFM","ΔT "+fmt(s.deltaT,1)+"°C", null) +
+    kpi(ICONS.wind,L.cM3h,fmt(c.m3h),"m³/h","", null) +
+    kpi(ICONS.gauge,L.cExhaust,c.exhaustC===null?"—":fmt(c.exhaustC,1),"°C",
+        c.exhaustC===null?esc(L.noDevices):(s.installedCfm>0?esc(L.actualWord):esc(L.targetWord)+": "+fmt(s.ambient,1)+"°C + ΔT "+fmt(s.deltaT,1)+"°C"), null) +
+    kpi(ICONS.wind,L.cAirMargin,c.airMargin===null?"—":fmt(c.airMargin,1),"%",
+        s.installedCfm>0 ? (fmt(s.installedCfm)+" / "+fmt(c.cfm)+" CFM") : esc(L.alertAirUnknown), null);
+
+  // report
+  const rows = [
+    [L.repDevices, fmt(c.count)], [L.repPeak, fmt(c.peak)+" "+L.w], [L.repAvg, fmt(c.avg)+" "+L.w],
+    [L.repUtil, fmt(c.util,1)+"%"], [L.repRack, fmt(c.rackUsed,1)+" / "+fmt(s.rackU)+"U"],
+    [L.repCost, fmt(c.kwhMonth*s.price,2)+" "+s.currency], [L.repBtu, fmt(c.btu)+" BTU/hr"],
+    [L.repCfm, fmt(c.cfm)+" CFM"], [L.repUps, c.upsHours===null?L.notCalc:fmt(c.upsHours*60, c.upsHours*60<120?1:0)+" "+L.min]
+  ];
+  $("reportBody").innerHTML = '<table><tbody>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td><strong>'+esc(r[1])+'</strong></td></tr>').join("")+'</tbody></table>';
+  $("expJson").textContent = L.expJson; $("expCsv").textContent = L.expCsv;
+  $("impBtn").textContent = L.imp; $("printBtn").textContent = L.print; $("clearBtn").textContent = L.clear;
+
+  $("formulaList").innerHTML = L.formulasList.map(f=>'<div class="formula">'+esc(f)+'</div>').join("");
+
+  renderLog("logMini", 6);
+  renderLog("logFull", 200);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    document.querySelectorAll(".bar>i[data-w]").forEach(el=>{ el.style.width = el.dataset.w+"%"; });
+  }));
+}
+
+function renderLog(id, limit){
+  const L = t();
+  const items = state.log.slice(0,limit);
+  $(id).innerHTML = items.length===0 ? '<li>'+esc(L.noEvents)+'</li>' :
+    items.map(e=>{
+      const d = new Date(e.ts);
+      const when = d.toLocaleString(state.lang==="ar"?"ar-EG":"en-US",{dateStyle:"short",timeStyle:"short"});
+      const detail = SETTING_LABELS[e.detail] ? L[SETTING_LABELS[e.detail]] : e.detail;
+      return '<li><time>'+esc(when)+'</time>'+esc(L[e.key]||e.key)+(detail?' — '+esc(detail):"")+'</li>';
+    }).join("");
+}
+
+function buildSettings(containerId, fields, withCurrency){
+  const s = state.settings, L = t();
+  const box = $(containerId);
+  if(box.dataset.lang===state.lang && box.querySelector("[data-setting]")){
+    box.querySelectorAll("[data-setting]").forEach(inp=>{
+      if(document.activeElement!==inp) inp.value = s[inp.dataset.setting];
+    });
+    return;
+  }
+  box.dataset.lang = state.lang;
+  let html = fields.map(f=>
+    '<label><span>'+esc(f[1])+'</span><input type="number" data-setting="'+f[0]+'" min="'+f[2]+'" max="'+f[3]+'" step="'+f[4]+'" value="'+esc(s[f[0]])+'"></label>').join("");
+  if(withCurrency)
+    html += '<label><span>'+esc(L.sCurrency)+'</span><input type="text" data-setting="currency" maxlength="8" value="'+esc(s.currency)+'"></label>';
+  $(containerId).innerHTML = html;
+  $(containerId).querySelectorAll("[data-setting]").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const key = inp.dataset.setting;
+      const before = state.settings[key];
+      if(key==="currency"){ state.settings.currency = inp.value.trim().slice(0,8) || "$"; }
+      else{
+        let v = parseFloat(inp.value);
+        const f = fields.find(x=>x[0]===key);
+        if(!isFinite(v)) v = before;
+        v = Math.min(f[3], Math.max(f[2], v));
+        if(key==="rackU") v = Math.round(v);
+        state.settings[key] = v;
+      }
+      if(state.settings[key]!==before) logEvent("evSettings", key);
+      save(); render();
+    });
+  });
+}
+
+function startEdit(id){
+  const d = state.devices.find(x=>x.id===id);
+  if(!d) return;
+  editingId = id;
+  $("fName").value = d.name; $("fType").value = d.type; $("fQty").value = d.qty;
+  $("fU").value = d.u; $("fIdle").value = d.idle; $("fPeak").value = d.peak; $("fCrit").checked = d.crit;
+  formErrKey = ""; $("formErr").textContent = "";
+  render();
+  $("fName").focus();
+}
+function deleteDevice(id){
+  const d = state.devices.find(x=>x.id===id);
+  if(!d || !confirm(t().confirmDelete)) return;
+  state.devices = state.devices.filter(x=>x.id!==id);
+  if(editingId===id) resetForm();
+  logEvent("evDeleted", d.name);
+  save(); render();
+}
+
+$("devForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const L = t();
+  const name = $("fName").value.trim().slice(0,60);
+  const qty = Number($("fQty").value), u = parseFloat($("fU").value);
+  const idle = parseFloat($("fIdle").value), peak = parseFloat($("fPeak").value);
+  let errKey = "";
+  if(!name) errKey = "errName";
+  else if(!Number.isInteger(qty)||qty<1||qty>200) errKey = "errQty";
+  else if(!isFinite(u)||u<0||u>52) errKey = "errU";
+  else if(!isFinite(idle)||!isFinite(peak)||idle<0||peak<0||idle>100000||peak>100000) errKey = "errWatts";
+  else if(peak<idle) errKey = "errPeakIdle";
+  if(errKey){ formErrKey = errKey; $("formErr").textContent = L[errKey]; return; }
+  formErrKey = ""; $("formErr").textContent = "";
+  const data = {name:name, type:$("fType").value, qty:qty, u:u, idle:idle, peak:peak, crit:$("fCrit").checked};
+  if(editingId){
+    const d = state.devices.find(x=>x.id===editingId);
+    if(d) Object.assign(d, data);
+    logEvent("evEdited", name);
+    editingId = null;
+  } else {
+    data.id = "d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    state.devices.push(data);
+    logEvent("evAdded", name);
+  }
+  resetForm();
+  save(); render();
+});
+$("cancelEdit").addEventListener("click",()=>{
+  resetForm(); render();
+});
+$("langBtn").addEventListener("click",()=>{
+  state.lang = state.lang==="ar" ? "en" : "ar";
+  save(); render();
+});
+
+function download(name, content, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content],{type:type}));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+$("expJson").addEventListener("click",()=>{
+  const c = compute();
+  download("homelab-rack-planner.json", JSON.stringify({app:"homelab-rack-planner",version:1,lang:state.lang,
+    devices:state.devices,settings:state.settings,log:state.log,
+    summary:{peakW:c.peak,avgW:Math.round(c.avg*10)/10,circuitUtilPct:Math.round(c.util*10)/10,
+      rackUsedU:c.rackUsed,btuPerHr:Math.round(c.btu),requiredCfm:Math.round(c.cfm),
+      kwhPerMonth:Math.round(c.kwhMonth*10)/10,monthlyCost:Math.round(c.kwhMonth*state.settings.price*100)/100,
+      upsRuntimeMin:c.upsHours===null?null:Math.round(c.upsHours*600)/10}},null,2), "application/json");
+  logEvent("evExported","JSON"); save(); render();
+});
+$("expCsv").addEventListener("click",()=>{
+  const L = t(), c = compute();
+  const cell = v => { let s = String(v); if(/^[=+\-@]/.test(s)) s = "'"+s; return '"'+s.replace(/"/g,'""')+'"'; };
+  const head = [L.colName,L.fType,L.colQty,"U",L.colIdle,L.colPeak,L.colTotal,L.colCrit].map(cell).join(",")+"\n";
+  const rows = state.devices.map(d=>[d.name,L.types[d.type]||d.type,d.qty,d.u,d.idle,d.peak,d.qty*d.peak,d.crit?L.yes:L.no].map(cell).join(","));
+  rows.push([L.repPeak,"",c.count,c.rackUsed,c.idle,"",c.peak,""].map(cell).join(","));
+  download("homelab-devices.csv", "\uFEFF"+head+rows.join("\n"), "text/csv;charset=utf-8");
+  logEvent("evExported","CSV"); save(); render();
+});
+$("impBtn").addEventListener("click",()=>$("impFile").click());
+$("impFile").addEventListener("change", e=>{
+  const file = e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  file.text().then(txt=>{
+    try{
+      const data = JSON.parse(txt);
+      if(!data || typeof data!=="object" || Array.isArray(data)) throw new Error("bad");
+      const devices = sanitizeDevices(data.devices, true);
+      const settings = clampSettings(data.settings);
+      const log = sanitizeLog(data.log);
+      state.devices = devices; state.settings = settings;
+      if(data.lang==="ar"||data.lang==="en") state.lang = data.lang;
+      state.log = log;
+      resetForm();
+      logEvent("evImported", file.name);
+      save(); render();
+      $("reportErr").style.color = "var(--ok)"; $("reportErr").textContent = t().importOk;
+    }catch(err){
+      $("reportErr").style.color = "var(--danger)"; $("reportErr").textContent = t().importBad;
+    }
+  }).catch(()=>{
+    $("reportErr").style.color = "var(--danger)"; $("reportErr").textContent = t().importBad;
+  });
+});
+$("printBtn").addEventListener("click",()=>window.print());
+$("clearBtn").addEventListener("click",()=>{
+  if(!confirm(t().confirmClear)) return;
+  const lang = state.lang;
+  state = {lang:lang, devices:[], settings:Object.assign({},DEFAULT_SETTINGS), log:[]};
+  resetForm();
+  $("reportErr").textContent = "";
+  logEvent("evCleared","");
+  save(); render();
+});
+
+render();
+</script>
+</body>
+</html>
