@@ -1,3 +1,17 @@
+<!-- discoverability-v1 -->
+<div align="center">
+
+<img src="assets/banner.svg" alt="Homelab Rack Planner | مخطط راك السيرفرات المنزلي" width="100%"/>
+
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Open_Now-e11d2e?style=for-the-badge)](https://murtaza-omr.github.io/homelab-rack-planner/)
+[![GitHub Stars](https://img.shields.io/github/stars/Murtaza-omr/homelab-rack-planner?style=for-the-badge&color=yellow)](https://github.com/Murtaza-omr/homelab-rack-planner/stargazers)
+[![Last Commit](https://img.shields.io/github/last-commit/Murtaza-omr/homelab-rack-planner?style=for-the-badge)](https://github.com/Murtaza-omr/homelab-rack-planner/commits)
+[![Arabic / English](https://img.shields.io/badge/Arabic_%2F_English-bilingual-green?style=for-the-badge)](https://murtaza-omr.github.io/homelab-rack-planner/)
+
+### ▶️ [جرّبه الآن مباشرة | Try the Live Demo](https://murtaza-omr.github.io/homelab-rack-planner/)
+
+</div>
+
 # مخطط راك السيرفرات المنزلي | Homelab Rack Planner
 
 **المبرمج مرتضى | Programmer Mortada**
@@ -48,3 +62,14 @@ Honesty note: UPS runtime and airflow are engineering estimates using the formul
 
 ---
 **المبرمج مرتضى | Programmer Mortada**
+
+---
+
+## 🔎 كلمات بحث | Keywords
+
+**English:** homelab rack planner, server power calculator, UPS runtime, BTU cooling, breaker load, electricity cost, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Programmer Mortada.
+
+**بالعربي:** مخطط راك سيرفرات، حاسبة طاقة، زمن UPS، تبريد BTU، تكلفة كهرباء، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المبرمج مرتضى.
+
+**Topics:** `homelab · rack-planner · server · ups · btu · calculator · self-hosted · arabic`
+
