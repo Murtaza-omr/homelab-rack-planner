@@ -14,7 +14,7 @@
 
 # مخطط راك السيرفرات المنزلي | Homelab Rack Planner
 
-**المبرمج مرتضى | Programmer Mortada**
+**المطور مرتضى | Developer Mortada**
 
 رابط المعاينة | Live preview: https://murtaza-omr.github.io/homelab-rack-planner/
 
@@ -61,15 +61,15 @@ A real homelab server-rack planner — common in the US/Europe, rare in Arabic. 
 Honesty note: UPS runtime and airflow are engineering estimates using the formulas shown inside the app, not guarantees — test in real life.
 
 ---
-**المبرمج مرتضى | Programmer Mortada**
+**المطور مرتضى | Developer Mortada**
 
 ---
 
 ## 🔎 كلمات بحث | Keywords
 
-**English:** homelab rack planner, server power calculator, UPS runtime, BTU cooling, breaker load, electricity cost, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Programmer Mortada.
+**English:** homelab rack planner, server power calculator, UPS runtime, BTU cooling, breaker load, electricity cost, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Developer Mortada.
 
-**بالعربي:** مخطط راك سيرفرات، حاسبة طاقة، زمن UPS، تبريد BTU، تكلفة كهرباء، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المبرمج مرتضى.
+**بالعربي:** مخطط راك سيرفرات، حاسبة طاقة، زمن UPS، تبريد BTU، تكلفة كهرباء، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المطور مرتضى.
 
 **Topics:** `homelab · rack-planner · server · ups · btu · calculator · self-hosted · arabic`
 

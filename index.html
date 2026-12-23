@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مخطط راك السيرفرات المنزلي | Homelab Rack Planner — المبرمج مرتضى</title>
-<meta name="description" content="Real homelab server rack planner: power, circuit load, UPS runtime, heat BTU, airflow CFM, energy cost. By Programmer Mortada.">
+<title>مخطط راك السيرفرات المنزلي | Homelab Rack Planner — المطور مرتضى</title>
+<meta name="description" content="Real homelab server rack planner: power, circuit load, UPS runtime, heat BTU, airflow CFM, energy cost. By Developer Mortada.">
 <style>
 :root{
   --bg:#0b1020; --bg2:#111830; --card:#161f3d; --card2:#1c2749; --line:#43559c;
@@ -119,6 +119,47 @@ footer{max-width:1180px;margin:auto;padding:8px 18px 34px;color:var(--muted);fon
   .credit{color:#0b7a68}
   @page{margin:14mm}
 }
+
+/* ===== Sabouna AI assistant ===== */
+.sab-ball{position:fixed;inset-inline-end:16px;bottom:16px;z-index:999;width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle at 32% 28%,#ff8a8a,#e11d2e 55%,#9f0f1f);box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 4px rgba(225,29,46,.18);padding:0;display:grid;place-items:center;animation:sabFloat 3.6s ease-in-out infinite}
+.sab-ball:hover{transform:scale(1.06)}
+.sab-ball:active{transform:scale(.96)}
+@keyframes sabFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.sab-eyes{display:flex;gap:9px;pointer-events:none}
+.sab-eye{width:15px;height:19px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;animation:sabBlink 4.8s ease-in-out infinite;transform-origin:center}
+@keyframes sabBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.sab-pupil{width:7px;height:9px;border-radius:50%;background:#141414;transition:transform .08s linear;will-change:transform}
+.sab-panel{position:fixed;inset-inline-end:16px;bottom:90px;z-index:999;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100dvh - 112px));display:flex;flex-direction:column;background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;box-shadow:0 22px 55px rgba(0,0,0,.55);overflow:hidden;opacity:0;transform:translateY(14px) scale(.97);transform-origin:bottom center;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.sab-panel.open{opacity:1;transform:none;pointer-events:auto}
+.sab-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.sab-mini{width:34px;height:34px;flex:0 0 auto;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ff8a8a,#e11d2e 55%,#9f0f1f);display:grid;place-items:center}
+.sab-mini .sab-eyes{gap:5px}
+.sab-mini .sab-eye{width:8px;height:11px}
+.sab-mini .sab-pupil{width:4px;height:5px}
+.sab-title{font-weight:800;font-size:16px;line-height:1.25}
+.sab-credit{color:var(--accent);font-size:12px;font-weight:700}
+.sab-close{margin-inline-start:auto;min-height:38px;width:38px;padding:0;border-radius:50%;font-size:17px;line-height:1}
+.sab-chips{display:flex;gap:7px;flex-wrap:wrap;padding:11px 13px 3px}
+.sab-chip{min-height:36px;padding:6px 12px;border-radius:999px;font-size:12.5px;background:#0d1430}
+.sab-chip:hover{border-color:#e11d2e}
+.sab-msgs{flex:1;overflow-y:auto;padding:12px 13px;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}
+.sab-msg{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.sab-msg.bot{align-self:flex-start;background:#0d1430;border:1px solid var(--line);border-start-start-radius:5px}
+.sab-msg.me{align-self:flex-end;background:linear-gradient(135deg,#b3122a,#e11d2e);color:#fff;border-start-end-radius:5px}
+.sab-msg.thinking{color:var(--muted)}
+.sab-msg.thinking i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-inline-end:4px;animation:sabDot 1s ease-in-out infinite}
+.sab-msg.thinking i:nth-child(2){animation-delay:.15s}
+.sab-msg.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes sabDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.sab-form{display:flex;gap:8px;padding:11px 13px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+.sab-form input{flex:1;min-width:0;border-radius:999px;padding:10px 15px}
+.sab-send{flex:0 0 auto;border-radius:999px;background:linear-gradient(135deg,#b3122a,#e11d2e);border-color:transparent;color:#fff;font-weight:800;padding:9px 18px}
+.sab-send:disabled{opacity:.55;cursor:wait}
+@media(max-width:430px){
+  .sab-ball{inset-inline-end:12px;bottom:12px;width:58px;height:58px}
+  .sab-panel{inset-inline-end:12px;bottom:82px;width:calc(100vw - 24px);height:min(540px,calc(100dvh - 100px))}
+}
+@media print{.sab-ball,.sab-panel{display:none!important}}
 </style>
 </head>
 <body>
@@ -272,7 +313,7 @@ footer{max-width:1180px;margin:auto;padding:8px 18px 34px;color:var(--muted);fon
 const I18N = {
 ar:{
   title:"مخطط راك السيرفرات المنزلي", subtitle:"الطاقة والتبريد وUPS — حسابات حقيقية من أجهزتك الفعلية",
-  credit:"المبرمج مرتضى", langBtn:"English",
+  credit:"المطور مرتضى", langBtn:"English",
   tabs:{dashboard:"لوحة التحكم",devices:"الأجهزة",power:"الطاقة وUPS",cooling:"التبريد",report:"التقرير"},
   alerts:"التنبيهات الحقيقية", loadByDevice:"الحمل الأقصى حسب الجهاز (واط)", rackView:"منظر الراك",
   recentEvents:"آخر الأحداث", eventLog:"سجل الأحداث الكامل",
@@ -336,7 +377,7 @@ ar:{
 },
 en:{
   title:"Homelab Rack Planner", subtitle:"Power, cooling & UPS — real calculations from your actual gear",
-  credit:"Programmer Mortada", langBtn:"العربية",
+  credit:"Developer Mortada", langBtn:"العربية",
   tabs:{dashboard:"Dashboard",devices:"Devices",power:"Power & UPS",cooling:"Cooling",report:"Report"},
   alerts:"Live alerts", loadByDevice:"Peak load by device (W)", rackView:"Rack view",
   recentEvents:"Recent events", eventLog:"Full event log",
@@ -893,6 +934,327 @@ $("clearBtn").addEventListener("click",()=>{
   logEvent("evCleared","");
   save(); render();
 });
+
+
+/*SABOUNA-START*/
+/* ===== Sabouna AI assistant (local project expert + Sabouna server for general questions) ===== */
+const SAB_ENDPOINT = "https://sabouna-ai-production.up.railway.app/api/assistant/chat";
+const SAB_PROJECT = "مخطط راك السيرفرات المنزلي | Homelab Rack Planner";
+const SAB_STR = {
+ar:{open:"افتح مساعد صابونة AI",close:"أغلق مساعد صابونة AI",title:"صابونة AI / Sabouna AI",credit:"المطور مرتضى / Developer Mortada",
+  placeholder:"اسأل صابونة عن الراك أو أي شيء…",send:"إرسال",thinking:"صابونة تفكّر",
+  greet:"أهلاً! أنا صابونة AI، مساعدك داخل مخطط راك السيرفرات المنزلي، من تطوير المطور مرتضى. أقدر أشرح كل مؤشر وتبويب، وأقرأ أرقامك الحالية الحقيقية (الحمل، التكلفة، الحرارة، UPS، التنبيهات)، وأجاوب عن أسئلة عامة أيضاً. جرّب أحد الاقتراحات أو اكتب سؤالك.",
+  unavailable:"عذراً، خدمة صابونة العامة غير متاحة حالياً فما أقدر أجاوب عن هذا السؤال العام الآن. أسئلة المشروع وأرقامك الحالية أجاوب عنها محلياً وتشتغل دائماً — جرّب تسألني عن حملك أو التكلفة أو التنبيهات.",
+  chips:["كم حملي وتكلفتي الحالية؟","عندي تنبيهات؟","شنو يعني BTU وCFM؟","كيف أضيف جهاز؟","كم يبقى الـUPS شغال؟"]},
+en:{open:"Open Sabouna AI assistant",close:"Close Sabouna AI assistant",title:"صابونة AI / Sabouna AI",credit:"المطور مرتضى / Developer Mortada",
+  placeholder:"Ask Sabouna about your rack, or anything…",send:"Send",thinking:"Sabouna is thinking",
+  greet:"Hi! I'm Sabouna AI, your assistant inside the Homelab Rack Planner, made by programmer Mortada. I can explain every indicator and tab, read your actual current numbers (load, cost, heat, UPS, alerts), and answer general questions too. Try a suggestion or type your question.",
+  unavailable:"Sorry, the general Sabouna service is unavailable right now, so I can't answer that general question yet. Project questions and your current numbers are answered locally and always work — try asking about your load, cost, or alerts.",
+  chips:["What's my current load and cost?","Do I have any alerts?","What do BTU and CFM mean?","How do I add a device?","How long will my UPS run?"]}
+};
+function sabFmt(n,d,lang){
+  if(n===null||n===undefined||!isFinite(n)) return "—";
+  return Number(n).toLocaleString(lang==="ar"?"ar-EG":"en-US",{maximumFractionDigits:d||0,minimumFractionDigits:0});
+}
+function sabAlerts(lang){
+  const L=I18N[lang], s=state.settings, c=compute(), out=[];
+  if(state.devices.length===0){ out.push({cls:"warn",msg:L.noDevices}); return out; }
+  if(c.util>100) out.push({cls:"danger",msg:L.alertCircuitDanger});
+  else if(c.util>80) out.push({cls:"warn",msg:L.alertCircuitWarn});
+  if(c.rackUsed>s.rackU) out.push({cls:"danger",msg:L.alertRackOver});
+  else if(c.rackUsed===s.rackU&&s.rackU>0) out.push({cls:"warn",msg:L.alertRackFull});
+  if(!c.critMarked) out.push({cls:"warn",msg:L.alertNoCrit});
+  else if(c.critAvg<=0) out.push({cls:"warn",msg:L.alertCritZero});
+  else if(c.upsHours!==null&&c.upsHours*60<s.upsTarget) out.push({cls:"warn",msg:L.alertUpsShort});
+  if(s.installedCfm>0&&c.cfm>s.installedCfm) out.push({cls:"warn",msg:L.alertAirShort});
+  else if(s.installedCfm<=0&&c.cfm>0) out.push({cls:"warn",msg:L.alertAirUnknown});
+  if(out.length===0) out.push({cls:"ok",msg:L.alertOk});
+  return out;
+}
+function sabSnapshot(){
+  const s=state.settings, c=compute();
+  return {lang:state.lang,deviceRows:state.devices.length,count:c.count,peak:c.peak,avg:c.avg,idle:c.idle,
+    util:c.util,usable:c.usable,headroom:c.usable-c.peak,ampsPeak:c.ampsPeak,
+    kwhMonth:c.kwhMonth,monthlyCost:c.kwhMonth*s.price,currency:s.currency,price:s.price,
+    btu:c.btu,tons:c.tons,cfm:c.cfm,m3h:c.m3h,heatW:c.heatW,exhaustC:c.exhaustC,
+    upsMin:c.upsHours===null?null:c.upsHours*60,upsNeedWh:c.upsNeedWh,critAvg:c.critAvg,critMarked:c.critMarked,
+    rackUsed:c.rackUsed,rackU:s.rackU,freeU:Math.max(0,s.rackU-c.rackUsed),
+    installedCfm:s.installedCfm,alerts:sabAlerts(state.lang)};
+}
+const SAB_KB=[
+{keys:["btu وcfm","btu and cfm","btu/cfm"],
+ ar:"BTU/hr هي الحرارة التي يولّدها الراك: واط الذروة × (1 + هامش الأمان%) × 3.412. وCFM هو الهواء اللازم لإزالتها: BTU ÷ (1.08 × ΔT بالفهرنهايت)، حيث ΔT ارتفاع الحرارة المسموح بين الدخول والخروج. حرارة أكثر أو ΔT أصغر = هواء أكثر.",
+ en:"BTU/hr is the heat your rack generates: peak W × (1 + safety margin %) × 3.412. CFM is the air needed to remove it: BTU ÷ (1.08 × ΔT in °F), where ΔT is the allowed intake-to-exhaust rise. More heat or smaller ΔT means more air."},
+{keys:["what is this","about this app","about this project","what does this app","شنو هذا","ما هذا المشروع","عن المشروع","هذا التطبيق","شنو يسوي","ماذا يفعل"],
+ ar:"هذا «مخطط راك السيرفرات المنزلي» من المطور مرتضى: تدخل أجهزتك الحقيقية (سيرفرات، NAS، سويتشات…) بواط الخمول والذروة وارتفاع U، فيحسب فوراً الحمل الأقصى والمتوسط، استخدام القاطع وهامشه، تكلفة الكهرباء، الحرارة BTU، الهواء المطلوب CFM، زمن تشغيل UPS، ومساحة الراك — مع تنبيهات حقيقية من أرقامك. لا بيانات جاهزة ولا محاكاة؛ كل رقم منك.",
+ en:"This is the Homelab Rack Planner by programmer Mortada: enter your real gear (servers, NAS, switches…) with idle/peak watts and height in U, and it instantly computes peak and average load, circuit utilization and headroom, electricity cost, heat in BTU, required airflow in CFM, UPS runtime, and rack space — with live alerts from your numbers. No preset data, no simulation; every number is yours."},
+{keys:["add device","how to add","add a device","أضيف جهاز","اضيف جهاز","إضافة جهاز","اضافة جهاز","أدخل جهاز","كيف أضيف"],
+ ar:"من تبويب «الأجهزة»: اكتب اسم الجهاز ونوعه وعدده وارتفاعه U وواط الخمول (استهلاكه وهو هادئ) وواط الذروة (أعلى استهلاك تحت الحمل)، وعلّم «حمل حرج» إذا لازم يبقى شغال على UPS عند انقطاع الكهرباء، ثم «إضافة الجهاز». كل المؤشرات والتنبيهات تتحدث فوراً. تقدر تعدّل أو تحذف أي جهاز من القائمة أسفل النموذج. الأفضل أرقام مقاسة من شاشة UPS أو مقياس ذكي أو ملصق الجهاز.",
+ en:"In the Devices tab: enter the device name, type, quantity, height in U, idle watts (draw while quiet) and peak watts (highest draw under load), tick “critical load” if it must stay on the UPS during an outage, then “Add device”. Every indicator and alert updates instantly. You can edit or delete any device in the list below the form. Measured numbers (UPS display, smart plug, device label) are best."},
+{keys:["dashboard","لوحة التحكم","الداشبورد","اللوحة"],
+ ar:"تبويب «لوحة التحكم» هو ملخصك الحي: بطاقات الحمل الأقصى، استخدام القاطع، مساحة الراك، الحرارة BTU، الهواء CFM، التكلفة الشهرية، وزمن UPS — تحتها التنبيهات الحقيقية، رسم الحمل الأقصى حسب الجهاز، منظر الراك بصرياً (الأخضر عادي والأصفر حرج والأحمر فوق السعة)، وآخر الأحداث.",
+ en:"The Dashboard tab is your live summary: cards for peak load, circuit utilization, rack space, heat BTU, airflow CFM, monthly cost, and UPS runtime — below them the live alerts, peak-load-by-device chart, a visual rack view (green normal, amber critical, red over capacity), and recent events."},
+{keys:["devices tab","تبويب الأجهزة","قائمة الأجهزة"],
+ ar:"تبويب «الأجهزة» فيه نموذج الإضافة/التعديل وقائمة أجهزتك: العدد، مجموع U، واط الخمول والذروة، مجموع الذروة لكل جهاز، وهل هو حمل حرج. التعديل يعيد ملء النموذج، والحذف يطلب تأكيداً.",
+ en:"The Devices tab holds the add/edit form and your device list: quantity, total U, idle and peak watts, total peak per device, and whether it's a critical load. Edit refills the form; delete asks for confirmation."},
+{keys:["power tab","ups tab","تبويب الطاقة","إعدادات الكهرباء","اعدادات الكهرباء"],
+ ar:"تبويب «الطاقة وUPS» فيه إعدادات الكهرباء: الجهد، أمبير القاطع، حد الحمل المستمر % (عادة 80%)، عامل القدرة PF، عامل الحمل بين الخمول والذروة %، سعر الكيلوواط ساعة والعملة، بطارية UPS بالـWh وكفاءتها وهدف الزمن، وارتفاع الراك U. النتائج: القدرة الآمنة، التيار عند الذروة، الهامش المتبقي، الاستهلاك والتكلفة يومياً وشهرياً وسنوياً، الحمل الحرج، زمن UPS، والبطارية اللازمة لهدفك.",
+ en:"The Power & UPS tab holds electrical settings: voltage, breaker amps, continuous-load limit % (usually 80%), power factor PF, load factor between idle and peak %, price per kWh and currency, UPS battery Wh, efficiency and runtime target, and rack height U. Results: safe capacity, current at peak, remaining headroom, energy and cost per day/month/year, critical load, UPS runtime, and battery needed for your target."},
+{keys:["cooling tab","تبويب التبريد","إعدادات التبريد","اعدادات التبريد"],
+ ar:"تبويب «التبريد» فيه: ارتفاع الحرارة المسموح ΔT، حرارة هواء الدخول، تدفق الهواء المركّب فعلياً CFM (اتركه 0 إذا ما تعرفه — عندها ينبّهك التطبيق أنه لا يستطيع تأكيد سلامة التبريد)، وهامش أمان الحرارة %. النتائج: حمل الحرارة مع الهامش، BTU/hr، طن التبريد، CFM وm³/h المطلوبان، حرارة هواء الخروج المتوقعة، وهامش تدفق الهواء. سرعة المروحة المرسومة تعكس CFM المطلوب من حملك الحقيقي.",
+ en:"The Cooling tab has: allowed temperature rise ΔT, intake air temperature, actually installed airflow CFM (leave 0 if unknown — the app then warns it can't confirm cooling safety), and heat safety margin %. Results: heat load with margin, BTU/hr, cooling tons, required CFM and m³/h, expected exhaust temperature, and airflow margin. The drawn fan's speed reflects required CFM from your real load."},
+{keys:["report tab","تبويب التقرير","التقرير"],
+ ar:"تبويب «التقرير» فيه ملخص كل المؤشرات، أزرار تصدير JSON (كل بياناتك) وCSV للأجهزة، استيراد JSON، طباعة التقرير، ومسح كل البيانات، إضافة إلى المعادلات المستخدمة وسجل الأحداث الكامل.",
+ en:"The Report tab has a summary of all indicators, Export JSON (all your data) and devices CSV, Import JSON, Print report, and Clear all data — plus the formulas used and the full event log."},
+{keys:["peak load","average load","idle","الحمل الأقصى","الحمل المتوسط","الخمول","الذروة","عامل الحمل","load factor"],
+ ar:"الحمل الأقصى = مجموع (عدد × واط ذروة) لكل الأجهزة، وهو ما يُقارن بقدرة القاطع وبما تُبنى عليه الحرارة. الحمل المتوسط = الخمول + (الذروة − الخمول) × عامل الحمل%، وهو ما تُبنى عليه التكلفة والاستهلاك. عامل الحمل تضبطه من تبويب الطاقة: 50% يعني أن أجهزتك تعمل عادة في منتصف الطريق بين الخمول والذروة.",
+ en:"Peak load = sum of (quantity × peak watts) for all devices; it's compared against breaker capacity and drives the heat calc. Average load = idle + (peak − idle) × load factor %, and it drives cost and energy. Set the load factor in the Power tab: 50% means your gear typically runs halfway between idle and peak."},
+{keys:["breaker","headroom","circuit","utilization","القاطع","الهامش المتبقي","استخدام القاطع","القدرة الآمنة","عامل القدرة","power factor"],
+ ar:"القدرة الآمنة للقاطع = الجهد × الأمبير × عامل القدرة PF × حد الحمل المستمر% (عادة 80% لأن الحمل المستمر لا يجب أن يملأ القاطع كاملاً). استخدام القاطع = الحمل الأقصى ÷ القدرة الآمنة. فوق 80% تنبيه أصفر، وفوق 100% تنبيه أحمر: خفّض الحمل أو وزّعه على قاطع ثانٍ. الهامش المتبقي = القدرة الآمنة − الحمل الأقصى بالواط.",
+ en:"Safe circuit capacity = voltage × amps × power factor PF × continuous-load limit % (usually 80%, since a continuous load shouldn't fill the breaker). Utilization = peak load ÷ safe capacity. Above 80% is an amber warning; above 100% is red: reduce load or split it across a second circuit. Headroom = safe capacity − peak load, in watts."},
+{keys:["cost","price per kwh","التكلفة","سعر الكيلوواط","الفاتورة","kwh"],
+ ar:"التكلفة تُبنى على الحمل المتوسط: kWh باليوم = الحمل المتوسط × 24 ÷ 1000، والشهر = اليوم × 30.44، والتكلفة = kWh × سعرك لكل kWh (تضبطه مع العملة من تبويب الطاقة). إذا أجهزتك لا تعمل 24 ساعة، خفّض عامل الحمل ليعكس واقعك.",
+ en:"Cost is built on average load: kWh/day = average W × 24 ÷ 1000, month = day × 30.44, cost = kWh × your price per kWh (set it with the currency in the Power tab). If your gear doesn't run 24/7, lower the load factor to match reality."},
+{keys:["btu","heat","الحرارة","طن تبريد","cooling ton"],
+ ar:"كل واط يستهلكه الراك يتحول تقريباً إلى حرارة في الغرفة. الحرارة BTU/hr = واط الذروة × (1 + هامش الأمان%) × 3.412. طن التبريد = BTU ÷ 12000، وهو مفيد لمقارنة مكيف الغرفة: مكيف 1 طن يزيل نظرياً 12000 BTU/hr.",
+ en:"Almost every watt the rack consumes becomes room heat. Heat BTU/hr = peak W × (1 + safety margin %) × 3.412. Cooling tons = BTU ÷ 12000, handy for sizing room AC: a 1-ton unit theoretically removes 12,000 BTU/hr."},
+{keys:["cfm","airflow","الهواء المطلوب","تدفق الهواء","m³","delta","Δt","حرارة الخروج","exhaust"],
+ ar:"الهواء المطلوب CFM = BTU/hr ÷ (1.08 × ΔT بالفهرنهايت)، حيث ΔT هو ارتفاع الحرارة المسموح بين الدخول والخروج (ΔT°F = ΔT°C × 1.8). ΔT أصغر يعني هواءً أكثر. m³/h = CFM × 1.699. قارن المطلوب بتدفقك المركّب فعلياً: أرقام المراوح المكتوبة أعلى من الواقع بسبب الفلاتر والأبواب. حرارة الخروج المتوقعة تُحسب من تدفقك المركّب إن أدخلته، وإلا فهي الدخول + ΔT كهدف.",
+ en:"Required airflow CFM = BTU/hr ÷ (1.08 × ΔT in °F), where ΔT is the allowed intake-to-exhaust temperature rise (ΔT°F = ΔT°C × 1.8). Smaller ΔT means more air. m³/h = CFM × 1.699. Compare required vs actually installed: fan label ratings overstate real flow due to filters and doors. Expected exhaust is computed from your installed airflow if entered, otherwise intake + ΔT as a target."},
+{keys:["ups","runtime","battery","زمن التشغيل","البطارية","انقطاع الكهرباء"],
+ ar:"زمن UPS المتوقع = بطارية Wh × الكفاءة% ÷ الحمل الحرج المتوسط (الأجهزة المعلّمة «حرج» فقط، بمتوسطها عبر عامل الحمل). إذا لم تعلّم أي حمل حرج فلن يُحسب الزمن وسيظهر تنبيه. «بطارية لازمة للهدف» تعكس المعادلة لهدفك بالدقائق. هذا تقدير هندسي: العمر والحرارة ونوع البطارية يؤثرون فعلياً، فجرّب مرة بفصل الكهرباء بأمان.",
+ en:"Expected UPS runtime = battery Wh × efficiency % ÷ average critical load (only devices marked critical, averaged via load factor). With no critical loads marked, runtime isn't calculated and you get a warning. “Battery needed for target” inverts the formula for your minute target. It's an engineering estimate: battery age, temperature and chemistry matter in reality, so test once by safely pulling the plug."},
+{keys:["rack unit","rack space","وحدة راك","مساحة الراك","ارتفاع الراك","منظر الراك","1u"],
+ ar:"وحدة الراك U = 1.75 بوصة ارتفاعاً. مساحة الراك = مجموع (عدد × U لكل جهاز) مقابل ارتفاع راكك (تضبطه من تبويب الطاقة). منظر الراك يرسم كل U: أخضر عادي، أصفر فيه حمل حرج، أحمر فوق السعة. جهاز بارتفاع 0U (مثل راوتر على رف) لا يأخذ مساحة لكن حمله يُحسب.",
+ en:"One rack unit U = 1.75 inches of height. Rack space = sum of (quantity × U each) vs your rack height (set in the Power tab). The rack view draws every U: green normal, amber containing a critical load, red over capacity. A 0U device (e.g. a shelf router) takes no space but its load still counts."},
+{keys:["alert","warning","التنبيهات","تنبيه","تحذير"],
+ ar:"التنبيهات حقيقية من أرقامك: قاطع فوق 80% (أصفر) أو فوق 100% (أحمر)، راك ممتلئ أو متجاوز، لا أحمال حرجة أو حملها صفر فلا يُحسب UPS، زمن UPS تحت هدفك، هواء مركّب أقل من المطلوب، أو هواء مركّب غير مُدخل فلا تأكيد لسلامة التبريد. إذا لا شيء منها: «كل شيء ضمن الحدود الآمنة». اسألني «عندي تنبيهات؟» لأقرأ تنبيهاتك الحالية.",
+ en:"Alerts are real, from your numbers: circuit above 80% (amber) or 100% (red), rack full or over, no critical loads or zero critical draw so UPS isn't calculated, UPS runtime below target, installed airflow below required, or installed airflow not entered so cooling can't be confirmed. If none apply: “everything is within safe limits”. Ask me “do I have alerts?” and I'll read your current ones."},
+{keys:["export","import","تصدير","استيراد","csv","json","طباعة","print","نسخة احتياطية","backup"],
+ ar:"من تبويب التقرير: «تصدير JSON» يحفظ كل شيء (أجهزة، إعدادات، سجل، وملخص محسوب) كنسخة احتياطية أو لنقله لجهاز آخر، و«استيراد JSON» يسترجعه بعد التحقق منه (ملف غير صالح لا يغيّر شيئاً). «تصدير CSV» جدول أجهزة يفتح في Excel. «طباعة التقرير» تطبع الملخص فقط. «مسح كل البيانات» يحذف كل شيء بعد تأكيد.",
+ en:"In the Report tab: Export JSON saves everything (devices, settings, log, computed summary) as a backup or to move to another device; Import JSON restores it after validation (an invalid file changes nothing). Export CSV is a device table for Excel. Print report prints just the summary. Clear all data deletes everything after confirmation."},
+{keys:["privacy","private","الخصوصية","بياناتي","أين تحفظ","اين تحفظ","stored","localstorage","حساب","account"],
+ ar:"بياناتك تُحفظ محلياً في متصفحك على جهازك فقط (localStorage)، وكل حسابات المشروع وأجوبتي عن أرقامك تتم محلياً دون إرسالها. الاستثناء الوحيد: إذا سألتني سؤالاً عاماً خارج المشروع، يُرسل نص سؤالك وسياق المحادثة القصير إلى خادم صابونة AI للإجابة. لا حسابات ولا تتبع في هذا المشروع.",
+ en:"Your data is stored locally in your browser on your device only (localStorage), and all project calculations and my answers about your numbers happen locally without sending them anywhere. The one exception: a general question outside the project sends that question text and short chat context to the Sabouna AI server to answer. No accounts, no tracking in this project."},
+{keys:["formula","equation","المعادلات","المعادلة","كيف تحسب","how is it calculated","how do you calculate"],
+ ar:"المعادلات معروضة كاملة في تبويب التقرير وقابلة للتحقق: القدرة الآمنة = V×A×PF×الحد المستمر%، المتوسط = الخمول+(الذروة−الخمول)×عامل الحمل%، kWh/يوم = المتوسط×24÷1000، BTU = الذروة×(1+الهامش%)×3.412، CFM = BTU÷(1.08×ΔT°F)، ساعات UPS = Wh×الكفاءة%÷الحمل الحرج المتوسط.",
+ en:"All formulas are listed in the Report tab and verifiable: safe W = V×A×PF×continuous%, average = idle+(peak−idle)×loadFactor%, kWh/day = average×24÷1000, BTU = peak×(1+margin%)×3.412, CFM = BTU÷(1.08×ΔT°F), UPS hours = Wh×efficiency%÷critical average W."},
+{keys:["measure","قياس","أقيس","اقيس","مقياس","smart plug","من أين أجيب","واط الجهاز"],
+ ar:"لقياس الواط فعلياً: مقياس كهرباء ذكي بين المقبس والجهاز، أو شاشة الـUPS، أو ملصق مزوّد الطاقة (هذا حد أقصى نظري غالباً أعلى من الواقع). قِس الخمول والجهاز هادئ، والذروة تحت أثقل حمل عندك (نسخ، ضغط، تدريب). أرقام مقاسة تجعل كل المؤشرات جديرة بالثقة.",
+ en:"To measure watts for real: a smart plug meter between outlet and device, your UPS display, or the PSU label (a theoretical max, usually above reality). Measure idle while quiet, peak under your heaviest load (copying, compression, training). Measured numbers make every indicator trustworthy."},
+{keys:["language","اللغة","change language","بدّل اللغة","بدل اللغة"],
+ ar:"زر اللغة أعلى الصفحة يبدّل الواجهة كلها بين العربية (RTL) والإنجليزية، وأنا أجاوب بلغة الواجهة الحالية. بياناتك لا تتأثر بالتبديل.",
+ en:"The language button at the top switches the whole UI between Arabic (RTL) and English, and I answer in the current UI language. Your data is unaffected."},
+{keys:["event log","سجل الأحداث","السجل"],
+ ar:"سجل الأحداث يوثّق ما فعلته: إضافة/تعديل/حذف جهاز، تغيير إعداد، استيراد، تصدير، مسح — مع الوقت. آخر 6 أحداث في لوحة التحكم والسجل الكامل (حتى 200) في تبويب التقرير، ويُحفظ محلياً مع بياناتك.",
+ en:"The event log records what you did: device added/edited/deleted, settings changed, import, export, clear — with timestamps. Latest 6 on the Dashboard, full log (up to 200) in the Report tab, stored locally with your data."}
+];
+function sabEmptyAnswer(lang){
+  const s=state.settings, c=compute();
+  return lang==="ar"
+    ? "حالياً ما عندك أي جهاز مُدخل، فالمؤشرات صفر وزمن UPS غير محسوب — ما أخترع أرقاماً. قدرتك الآمنة المضبوطة حالياً "+sabFmt(c.usable,0,lang)+" واط ("+sabFmt(s.voltage,0,lang)+"V × "+sabFmt(s.breaker,0,lang)+"A) وراكك "+sabFmt(s.rackU,0,lang)+"U فارغ. أضف أول جهاز من تبويب «الأجهزة» بواط خموله وذروته، وبعدها اسألني عن الحمل أو التكلفة أو الحرارة وسأقرأ أرقامك الحقيقية."
+    : "You have no devices entered yet, so indicators are zero and UPS runtime isn't calculated — I won't invent numbers. Your currently configured safe capacity is "+sabFmt(c.usable,0,lang)+" W ("+sabFmt(s.voltage,0,lang)+"V × "+sabFmt(s.breaker,0,lang)+"A) and your "+sabFmt(s.rackU,0,lang)+"U rack is empty. Add your first device in the Devices tab with its idle and peak watts, then ask me about load, cost or heat and I'll read your real numbers.";
+}
+function sabLiveAnswer(metric,lang){
+  const n=sabSnapshot(), f=(v,d)=>sabFmt(v,d||0,lang), ar=lang==="ar";
+  if(n.deviceRows===0) return sabEmptyAnswer(lang);
+  const upsTxt = n.upsMin===null
+    ? (ar?"زمن UPS غير محسوب حالياً: "+(n.critMarked?"الأحمال الحرجة المعلّمة متوسطها 0 واط.":"لا توجد أحمال حرجة معلّمة، فلا شيء يجب أن يبقى شغالاً عند الانقطاع حسب إدخالك.")
+         :"UPS runtime isn't calculated right now: "+(n.critMarked?"marked critical loads average 0 W.":"no critical loads are marked, so nothing must stay up in an outage per your input."))
+    : (ar?"زمن UPS المتوقع "+f(n.upsMin,n.upsMin<120?1:0)+" دقيقة (≈"+f(n.upsMin/60,2)+" ساعة) على حمل حرج متوسط "+f(n.critAvg)+" واط. وللهدف المضبوط تحتاج بطارية ≈"+f(n.upsNeedWh)+" Wh."
+         :"Expected UPS runtime is "+f(n.upsMin,n.upsMin<120?1:0)+" min (≈"+f(n.upsMin/60,2)+" h) on an average critical load of "+f(n.critAvg)+" W. For your set target you'd need ≈"+f(n.upsNeedWh)+" Wh of battery.");
+  const alertTxt = n.alerts.map(a=>(a.cls==="ok"?"✅ ":a.cls==="danger"?"🔴 ":"🟠 ")+a.msg).join("\n");
+  switch(metric){
+    case "load": return ar
+      ? "حملك الحالي: ذروة "+f(n.peak)+" واط، متوسط "+f(n.avg)+" واط (خمول "+f(n.idle)+" واط)، من "+f(n.count)+" جهاز. التيار عند الذروة "+f(n.ampsPeak,2)+" أمبير."
+      : "Your current load: peak "+f(n.peak)+" W, average "+f(n.avg)+" W (idle "+f(n.idle)+" W), from "+f(n.count)+" devices. Current at peak is "+f(n.ampsPeak,2)+" A.";
+    case "breaker": return ar
+      ? "قاطعك الآن: استخدام "+f(n.util,1)+"% — ذروة "+f(n.peak)+" واط من قدرة آمنة "+f(n.usable)+" واط، والهامش المتبقي "+f(n.headroom)+" واط."+(n.util>100?" ⚠️ فوق الحد الآمن!":n.util>80?" ⚠️ قريب من الحد.":" ضمن الحد الآمن.")
+      : "Your circuit now: "+f(n.util,1)+"% utilized — peak "+f(n.peak)+" W of "+f(n.usable)+" W safe capacity, headroom "+f(n.headroom)+" W."+(n.util>100?" ⚠️ Over the safe limit!":n.util>80?" ⚠️ Close to the limit.":" Within the safe limit.");
+    case "cost": return ar
+      ? "تكلفتك الحالية: "+f(n.monthlyCost,2)+" "+n.currency+" شهرياً ("+f(n.kwhMonth,1)+" kWh × "+f(n.price,2)+" "+n.currency+")، على حمل متوسط "+f(n.avg)+" واط يعمل 24 ساعة."
+      : "Your current cost: "+f(n.monthlyCost,2)+" "+n.currency+"/month ("+f(n.kwhMonth,1)+" kWh × "+f(n.price,2)+" "+n.currency+"), on an average load of "+f(n.avg)+" W running 24/7.";
+    case "heat": return ar
+      ? "حرارتك الحالية: "+f(n.btu)+" BTU/hr (≈"+f(n.tons,2)+" طن تبريد)، من حمل حرارة "+f(n.heatW)+" واط شاملاً هامش الأمان."
+      : "Your current heat: "+f(n.btu)+" BTU/hr (≈"+f(n.tons,2)+" cooling tons), from a "+f(n.heatW)+" W heat load including safety margin.";
+    case "air": return ar
+      ? "الهواء المطلوب حالياً: "+f(n.cfm)+" CFM ("+f(n.m3h)+" m³/h)."+(n.installedCfm>0?" المركّب عندك "+f(n.installedCfm)+" CFM"+(n.installedCfm>=n.cfm?" — كافٍ.":" — أقل من المطلوب ⚠️"):" لم تُدخل تدفقك المركّب فلا أستطيع تأكيد كفايته.")+(n.exhaustC!==null?" حرارة الخروج المتوقعة "+f(n.exhaustC,1)+"°C.":"")
+      : "Required airflow now: "+f(n.cfm)+" CFM ("+f(n.m3h)+" m³/h)."+(n.installedCfm>0?" You have "+f(n.installedCfm)+" CFM installed"+(n.installedCfm>=n.cfm?" — enough.":" — below required ⚠️"):" Installed airflow isn't entered, so I can't confirm it's enough.")+(n.exhaustC!==null?" Expected exhaust "+f(n.exhaustC,1)+"°C.":"");
+    case "ups": return upsTxt;
+    case "rack": return ar
+      ? "راكك الآن: "+f(n.rackUsed,1)+"U مستخدم من "+f(n.rackU)+"U، متبقٍ "+f(n.freeU,1)+"U."+(n.rackUsed>n.rackU?" ⚠️ فوق السعة!":"")
+      : "Your rack now: "+f(n.rackUsed,1)+"U used of "+f(n.rackU)+"U, "+f(n.freeU,1)+"U free."+(n.rackUsed>n.rackU?" ⚠️ Over capacity!":"");
+    case "devices": return ar
+      ? "عندك "+f(n.deviceRows)+" صف جهاز، مجموعها "+f(n.count)+" جهاز مع التكرار: "+state.devices.map(d=>d.name+" ×"+f(d.qty)+" ("+f(d.qty*d.peak)+"W ذروة"+(d.crit?"، حرج":"")+")").join("، ")+"."
+      : "You have "+f(n.deviceRows)+" device rows, "+f(n.count)+" devices including quantity: "+state.devices.map(d=>d.name+" ×"+f(d.qty)+" ("+f(d.qty*d.peak)+"W peak"+(d.crit?", critical":"")+")").join(", ")+".";
+    case "alerts": return (ar?"تنبيهاتك الحالية:\n":"Your current alerts:\n")+alertTxt;
+    default: return ar
+      ? "وضعك الحالي من أرقامك الحقيقية:\n• الحمل: ذروة "+f(n.peak)+" واط / متوسط "+f(n.avg)+" واط ("+f(n.count)+" جهاز)\n• القاطع: "+f(n.util,1)+"% من "+f(n.usable)+" واط آمنة، هامش "+f(n.headroom)+" واط\n• التكلفة: "+f(n.monthlyCost,2)+" "+n.currency+"/شهر ("+f(n.kwhMonth,1)+" kWh)\n• الحرارة: "+f(n.btu)+" BTU/hr — الهواء المطلوب "+f(n.cfm)+" CFM\n• الراك: "+f(n.rackUsed,1)+"/"+f(n.rackU)+"U\n• "+upsTxt+"\nالتنبيهات:\n"+alertTxt
+      : "Your current status from your real numbers:\n• Load: peak "+f(n.peak)+" W / average "+f(n.avg)+" W ("+f(n.count)+" devices)\n• Circuit: "+f(n.util,1)+"% of "+f(n.usable)+" W safe, headroom "+f(n.headroom)+" W\n• Cost: "+f(n.monthlyCost,2)+" "+n.currency+"/month ("+f(n.kwhMonth,1)+" kWh)\n• Heat: "+f(n.btu)+" BTU/hr — required airflow "+f(n.cfm)+" CFM\n• Rack: "+f(n.rackUsed,1)+"/"+f(n.rackU)+"U\n• "+upsTxt+"\nAlerts:\n"+alertTxt;
+  }
+}
+function sabMetricOf(q){
+  if(/تنبيه|تحذير|alert|warning|مشكلة|problem/.test(q)) return "alerts";
+  if(/ups|بطارية|battery|انقطاع|يبقى شغال|runtime/.test(q)) return "ups";
+  if(/تكلفة|تكلفتي|فاتورة|cost|سعر الكهرباء|كم أدفع|كم ادفع/.test(q)) return "cost";
+  if(/btu|حرارة|حرارتي|heat|طن تبريد/.test(q)) return "heat";
+  if(/cfm|هواء|airflow|مروحة|fan/.test(q)) return "air";
+  if(/قاطع|breaker|هامش|headroom|استخدام|utilization|circuit/.test(q)) return "breaker";
+  if(/راك|rack|مساحة|space|\bu\b/.test(q)) return "rack";
+  if(/كم جهاز|عدد الأجهزة|عدد الاجهزة|how many devices|أجهزتي|اجهزتي|my devices/.test(q)) return "devices";
+  if(/حمل|حملي|load|واط|watt|استهلاك|consumption|أمبير|امبير|amp/.test(q)) return "load";
+  return null;
+}
+function sabLocalAnswer(rawQ,lang){
+  const q=String(rawQ||"").trim().toLowerCase();
+  if(!q) return null;
+  const ar=lang==="ar";
+  if(/من أنت|من انت|اسمك|منو أنت|منو انت|من صنعك|من سواك|منو سواك|من طورك|مطورك|صانعك|who are you|your name|who made you|who created you|who developed/.test(q))
+    return ar?"أنا صابونة AI، مساعدك داخل هذا المشروع. صانعي ومطوّري هو المطور مرتضى. أشرح المشروع وأقرأ أرقامك الحالية محلياً، والأسئلة العامة أجاوب عنها عبر خادم صابونة."
+             :"I'm Sabouna AI, your assistant inside this project. My maker and developer is programmer Mortada. I explain the project and read your current numbers locally, and answer general questions via the Sabouna server.";
+  if(/^(مرحبا|هلا|سلام|اهلا|أهلا|hi|hello|hey)\b/.test(q)||/شنو تقدر|ماذا تستطيع|what can you do/.test(q))
+    return SAB_STR[lang].greet;
+  const metric=sabMetricOf(q);
+  const wantsExplain=/يعني|معنى|اشرح|شرح|شنو هو|ما هو|ماهو|what does|what is|explain|meaning|كيف يعمل|how does/.test(q);
+  const wantsLive=/كم|حالي|الآن|الان|عندي|وضعي|أرقامي|ارقامي|my |current|now|how much|how many|how long|do i have|status|ملخص|summary|عندي تنبيه/.test(q);
+  if(wantsExplain&&!wantsLive){
+    for(const e of SAB_KB) if(e.keys.some(k=>q.includes(k))){
+      let ans=e[lang];
+      if(metric&&state.devices.length>0) ans+="\n\n"+(ar?"وبالنسبة لأرقامك الحالية: ":"For your current numbers: ")+sabLiveAnswer(metric,lang);
+      return ans;
+    }
+  }
+  if(wantsLive&&(/حملي/.test(q)&&/تكلفتي/.test(q)||/my current load and cost/.test(q)))
+    return sabLiveAnswer("load",lang)+"\n"+sabLiveAnswer("cost",lang);
+  if(wantsLive&&(metric||/وضعي|ملخص|status|summary|أرقامي|ارقامي/.test(q)))
+    return sabLiveAnswer(metric||"summary",lang);
+  if(metric&&/عندي|my|current/.test(q)) return sabLiveAnswer(metric,lang);
+  for(const e of SAB_KB) if(e.keys.some(k=>q.includes(k))) return e[lang];
+  if(metric) return sabLiveAnswer(metric,lang);
+  return null;
+}
+function sabEyeOffset(px,py,cx,cy,max){
+  const m=(typeof max==="number"&&max>0)?max:4.5;
+  const dx=px-cx, dy=py-cy, dist=Math.hypot(dx,dy);
+  if(!isFinite(dist)||dist===0) return {x:0,y:0};
+  const mag=Math.min(m,dist/16);
+  return {x:dx/dist*mag, y:dy/dist*mag};
+}
+let sabHistory=[], sabBusy=false, sabEls=null, sabOpen=false;
+function sabAddMsg(text,who){
+  if(!sabEls) return null;
+  const div=document.createElement("div");
+  div.className="sab-msg "+who;
+  div.textContent=text;
+  sabEls.msgs.appendChild(div);
+  sabEls.msgs.scrollTop=sabEls.msgs.scrollHeight;
+  return div;
+}
+async function sabAsk(rawQ){
+  const q=String(rawQ||"").trim();
+  if(!q||sabBusy) return null;
+  const lang=state.lang, S=SAB_STR[lang];
+  sabBusy=true;
+  if(sabEls) sabEls.send.disabled=true;
+  sabAddMsg(q,"me");
+  const priorHistory=sabHistory.slice(-10);
+  sabHistory.push({role:"user",content:q});
+  const thinking=sabAddMsg(S.thinking+"…","bot thinking");
+  let reply=null, source="local";
+  try{
+    reply=sabLocalAnswer(q,lang);
+    if(reply===null){
+      source="server";
+      const res=await fetch(SAB_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({message:q,project:SAB_PROJECT,lang:lang,history:priorHistory})});
+      let data=null;
+      try{ data=await res.json(); }catch(e){}
+      if(res.ok&&data&&typeof data.reply==="string"&&data.reply.trim()) reply=data.reply.trim();
+      else if(data&&typeof data.error==="string"&&data.error.trim()){ reply=data.error.trim(); source="server-error"; }
+      else{ reply=S.unavailable; source="unavailable"; }
+    }
+  }catch(e){ reply=S.unavailable; source="unavailable"; }
+  if(thinking&&thinking.remove) thinking.remove();
+  sabAddMsg(reply,"bot");
+  sabHistory.push({role:"assistant",content:reply});
+  sabHistory=sabHistory.slice(-40);
+  sabBusy=false;
+  if(sabEls) sabEls.send.disabled=false;
+  return {reply:reply,source:source};
+}
+function sabRenderLang(){
+  if(!sabEls) return;
+  const S=SAB_STR[state.lang];
+  sabEls.ball.setAttribute("aria-label",S.open);
+  sabEls.ball.setAttribute("aria-expanded",sabOpen?"true":"false");
+  sabEls.panel.setAttribute("aria-label",S.title);
+  sabEls.title.textContent=S.title;
+  sabEls.credit.textContent=S.credit;
+  sabEls.close.setAttribute("aria-label",S.close);
+  sabEls.input.setAttribute("placeholder",S.placeholder);
+  sabEls.input.setAttribute("aria-label",S.placeholder);
+  sabEls.send.textContent=S.send;
+  sabEls.chips.innerHTML=S.chips.map(c=>'<button type="button" class="sab-chip" data-chip="'+esc(c)+'">'+esc(c)+'</button>').join("");
+}
+function sabSetOpen(open){
+  sabOpen=!!open;
+  if(!sabEls) return;
+  sabEls.panel.classList.toggle("open",sabOpen);
+  sabEls.ball.setAttribute("aria-expanded",sabOpen?"true":"false");
+  if(sabOpen&&sabEls.input.focus) sabEls.input.focus();
+}
+function sabInit(){
+  if(sabEls||typeof document==="undefined"||!document.body) return;
+  const root=document.createElement("div");
+  root.innerHTML=
+    '<button type="button" class="sab-ball" aria-haspopup="dialog" aria-expanded="false"><span class="sab-eyes" aria-hidden="true"><span class="sab-eye"><span class="sab-pupil"></span></span><span class="sab-eye"><span class="sab-pupil"></span></span></span></button>'+
+    '<div class="sab-panel" role="dialog" aria-modal="false">'+
+      '<div class="sab-head"><span class="sab-mini" aria-hidden="true"><span class="sab-eyes"><span class="sab-eye"><span class="sab-pupil"></span></span><span class="sab-eye"><span class="sab-pupil"></span></span></span></span>'+
+      '<span><div class="sab-title"></div><div class="sab-credit"></div></span>'+
+      '<button type="button" class="sab-close" aria-label="">✕</button></div>'+
+      '<div class="sab-chips"></div>'+
+      '<div class="sab-msgs" aria-live="polite"></div>'+
+      '<form class="sab-form"><input type="text" autocomplete="off" maxlength="2000"><button type="submit" class="sab-send"></button></form>'+
+    '</div>';
+  document.body.appendChild(root);
+  sabEls={root:root,ball:root.querySelector(".sab-ball"),panel:root.querySelector(".sab-panel"),
+    title:root.querySelector(".sab-title"),credit:root.querySelector(".sab-credit"),
+    close:root.querySelector(".sab-close"),chips:root.querySelector(".sab-chips"),
+    msgs:root.querySelector(".sab-msgs"),form:root.querySelector(".sab-form"),
+    input:root.querySelector(".sab-form input"),send:root.querySelector(".sab-send")};
+  sabEls.ball.addEventListener("click",()=>sabSetOpen(!sabOpen));
+  sabEls.close.addEventListener("click",()=>{ sabSetOpen(false); if(sabEls.ball.focus) sabEls.ball.focus(); });
+  sabEls.chips.addEventListener("click",e=>{
+    const b=e.target&&e.target.closest?e.target.closest("[data-chip]"):null;
+    if(b) sabAsk(b.dataset?b.dataset.chip:b.getAttribute("data-chip"));
+  });
+  sabEls.form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const v=sabEls.input.value;
+    sabEls.input.value="";
+    sabAsk(v);
+  });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&sabOpen) sabSetOpen(false); });
+  const pupils=root.querySelectorAll(".sab-pupil");
+  const track=e=>{
+    const pt=(e.touches&&e.touches[0])||e;
+    if(typeof pt.clientX!=="number"||!sabEls.ball.getBoundingClientRect) return;
+    const r=sabEls.ball.getBoundingClientRect();
+    const off=sabEyeOffset(pt.clientX,pt.clientY,r.left+r.width/2,r.top+r.height/2,4.5);
+    pupils.forEach(p=>{ p.style.transform="translate("+off.x.toFixed(2)+"px,"+off.y.toFixed(2)+"px)"; });
+  };
+  window.addEventListener("pointermove",track,{passive:true});
+  window.addEventListener("touchmove",track,{passive:true});
+  sabRenderLang();
+  sabAddMsg(SAB_STR[state.lang].greet,"bot");
+}
+const sabOrigRender=render;
+render=function(){ sabOrigRender(); sabRenderLang(); };
+sabInit();
+if(typeof window!=="undefined") window.__sabouna={localAnswer:sabLocalAnswer,ask:sabAsk,eyeOffset:sabEyeOffset,
+  snapshot:sabSnapshot,liveAnswer:sabLiveAnswer,setOpen:sabSetOpen,
+  get history(){return sabHistory;},endpoint:SAB_ENDPOINT,project:SAB_PROJECT};
+/*SABOUNA-END*/
 
 render();
 </script>
